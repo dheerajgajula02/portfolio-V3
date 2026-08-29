@@ -1,3 +1,4 @@
+// Portfolio v3 — automated deploy via Jenkins CI/CD
 const EXPERIENCE = [
   {
     role: 'Production Engineer Intern — Network',
