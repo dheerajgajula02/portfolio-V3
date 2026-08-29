@@ -5,7 +5,8 @@
 **Last updated:** 2026-08-29 22:10 UTC (Europe / session `portfolio_using_AI` — skill pill + hero rewrite)
 **Live URL:** https://dheerajgajula.com (Cloudflare-proxied → GCP Nginx → Tailscale → Boulder Docker)
 **Repo / workspace root:** `/home/dheeraj/Desktop/portfolio_using_AI`
-**Live verified:** `boulder:200` + `live:200` + `skill: I can make it happen` pill + `network software engineer` (2-line h1) + arrow `M60 10 C 90 0` + CSS `ddd6fe` + Projects before Other Experience + `based in united states`
+**GitHub Repo:** `git@github.com:dheerajgajula02/portfolio-V3.git` (Private: https://github.com/dheerajgajula02/portfolio-V3)
+**Live verified:** `boulder:200` + `live:200` + `skill: I can make it happen` pill + `network software engineer` (2-line h1) + arrow + CSS `ddd6fe` + responsive skill pills across all viewports
 
 ---
 
