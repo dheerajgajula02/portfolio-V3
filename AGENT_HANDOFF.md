@@ -245,7 +245,25 @@ Amazon — Summer School — ML Apprentice — Jun 2022–Dec 2022 — Remote
 
 ---
 
-## 6. Deployment Pipeline (EXACT, COPY-PASTE)
+## 6. Deployment Pipeline & Jenkins Automation
+
+### 6.0 Jenkins Automated CI/CD (Primary)
+- **Job Location:** `personal_pipelines/job/portfolio-v3-deploy`
+- **Dashboard URL:** `https://jenkins.dheerajgajula.com/job/personal_pipelines/job/portfolio-v3-deploy/`
+- **Trigger Mechanisms:**
+  - **GitHub Push Webhook:** `https://jenkins.dheerajgajula.com/github-webhook/`
+  - **SCM Polling (Automated Fallback):** `H/2 * * * *` (polls every 2 minutes)
+- **Tracked Branches:** `*/main`, `*/master` on `git@github.com:dheerajgajula02/portfolio-V3.git`
+- **Credentials:** `github-ssh-key` (SSH private key registered in Jenkins system credentials store)
+- **Pipeline Workflow:**
+  1. Checks out repository via `github-ssh-key`.
+  2. Builds Docker image `portfolio-v3:latest` directly on Boulder using multi-stage `Dockerfile`.
+  3. Replaces running container `portfolio` on port `3010:3010` (`--restart unless-stopped`).
+  4. Runs health check `curl http://127.0.0.1:3010/` expecting HTTP 200.
+- **Manual Trigger via API:**
+  ```bash
+  sshpass -p '2202' ssh dheeraj@100.96.78.56 'curl -s -X POST -u admin:11eb85a2ffea23750db3ed630843dd29cb http://localhost:8080/job/personal_pipelines/job/portfolio-v3-deploy/build'
+  ```
 
 ### 6.1 Local Development (no docker)
 ```bash
