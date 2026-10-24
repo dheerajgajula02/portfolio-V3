@@ -1,0 +1,327 @@
+// Everything the page says lives here. Facts come from the resume and CV;
+// nothing is added that isn't on one of them.
+
+export const profile = {
+  name: 'Dheeraj Gajula',
+  role: 'Network & infrastructure engineer',
+  location: 'Boulder, Colorado',
+  status: 'M.S. Network Engineering, CU Boulder — graduating May 2027',
+  email: 'dheeraj.cuboulder@gmail.com',
+  links: {
+    linkedin: 'https://www.linkedin.com/in/dheerajgajula/',
+    github: 'https://github.com/dheerajgajula02',
+    resume: '/dheeraj_gajula_resume.pdf',
+  },
+};
+
+export const numbers = [
+  { value: '50%', label: 'less on-call triage time', where: 'Meta' },
+  { value: '30k+', label: 'requests per second served', where: 'Versa Networks' },
+  { value: '20+', label: 'agents in one monitoring platform', where: 'Meta' },
+  { value: '7d → 1h', label: 'billing turnaround', where: 'Versa Networks' },
+];
+
+// "The loop": how the work fits together, from intent to incident and back.
+// Each stage carries a small artifact in the stack actually used there.
+// Snippets are illustrative examples of the kind of code, not production code.
+export const stages = [
+  {
+    id: 'design',
+    name: 'Design',
+    verb: 'Design the network',
+    where: 'CU Boulder network labs',
+    detail:
+      'Redundant enterprise and ISP topologies: VLANs, STP, HSRP, multi-area OSPF, MPLS with RSVP-TE, IPsec over dual-stack IPv4/IPv6.',
+    file: 'core-1.ios',
+    code: `interface Vlan10
+ standby 10 ip 10.10.0.1
+ standby 10 priority 110
+ standby 10 preempt
+!
+router ospf 1
+ network 10.10.0.0 0.0.0.255 area 0
+ network 10.20.0.0 0.0.0.255 area 1`,
+  },
+  {
+    id: 'template',
+    name: 'Template',
+    verb: 'Turn it into code',
+    where: 'Network Automation Lab',
+    detail:
+      'Jinja2 templates and YAML data generate every router config, so nobody types configuration into a CLI by hand.',
+    file: 'bgp.j2',
+    code: `router bgp {{ asn }}
+ bgp router-id {{ router_id }}
+{% for n in neighbors %}
+ neighbor {{ n.ip }} remote-as {{ n.asn }}
+ neighbor {{ n.ip }} description {{ n.name }}
+{% endfor %}`,
+  },
+  {
+    id: 'test',
+    name: 'Test',
+    verb: 'Test before it ships',
+    where: 'GitHub + Jenkins CI',
+    detail:
+      'Every change goes through CI: lint the data, render the templates, diff against the running config, and only then deploy.',
+    file: 'jenkins · #128',
+    code: `✓ lint      yaml + jinja2
+✓ render    6 devices
+✓ diff      +4 −1 lines vs running
+✓ verify    bgp/ospf adjacencies
+→ deploy    on merge`,
+  },
+  {
+    id: 'deploy',
+    name: 'Deploy',
+    verb: 'Push it safely',
+    where: 'Netmiko · NAPALM · Ansible',
+    detail:
+      'Python and Ansible push the rendered config to Cisco routers, then check BGP and OSPF state device by device.',
+    file: 'push.py',
+    code: `driver = napalm.get_network_driver("ios")
+with driver(host, user, secret) as dev:
+    dev.load_merge_candidate(config=rendered)
+    print(dev.compare_config())
+    dev.commit_config()
+    peers = dev.get_bgp_neighbors()["global"]["peers"]
+    assert all(p["is_up"] for p in peers.values())`,
+  },
+  {
+    id: 'observe',
+    name: 'Observe',
+    verb: 'Measure everything',
+    where: 'Versa Networks',
+    detail:
+      'Go + Cassandra services at 30,000+ requests per second, appliance telemetry modelled in MongoDB, everything exported to Prometheus and Grafana.',
+    file: 'promql',
+    code: `sum(rate(http_requests_total{svc="api"}[1m]))
+  → 30k+ req/s at peak
+
+histogram_quantile(0.99,
+  rate(http_request_duration_seconds_bucket[5m]))`,
+  },
+  {
+    id: 'diagnose',
+    name: 'Diagnose',
+    verb: 'Let agents find the cause',
+    where: 'Meta',
+    detail:
+      'Event-driven multi-agent orchestration over MCP reads the telemetry and proposes a root cause. On-call triage time fell by 50%.',
+    file: 'mcp · tool call',
+    code: `{
+  "tool": "get_interface_counters",
+  "args": { "device": "spine-2", "port": "et3" },
+  "result": { "crc_errors": "rising", "oper": "up" }
+}
+→ rca-agent: degraded optic on spine-2:et3`,
+  },
+];
+
+// The self-test: who Dheeraj is, each claim paired with its receipt.
+// Traits, each placed as a hop right after the section that backs it up.
+export const traits = {
+  deliver: {
+    claim: 'I can make it happen',
+    note: 'Production code at three companies. A 7-day billing run now takes under an hour.',
+  },
+  evidence: {
+    claim: 'I don’t guess, I capture packets',
+    note: 'Wireshark and tcpdump in every lab. My agents read telemetry before naming a cause.',
+  },
+  hard: {
+    claim: 'I do hard things',
+    note: 'I choose hard classes to challenge myself.',
+  },
+  learn: {
+    claim: 'I learn',
+    note: 'Machine learning, backend, networks, now agents. Each move began in a field I didn’t know yet.',
+  },
+  curious: {
+    claim: 'I’m curious',
+    note: 'Built services on top of networks, wanted to see underneath, went back to school for it.',
+  },
+};
+
+export const work = [
+  {
+    org: 'Meta',
+    title: 'Production Engineer — Network',
+    kind: 'Internship',
+    window: 'May – Aug 2026',
+    place: 'Menlo Park, CA',
+    lead: 'Built the agents that investigate network incidents so on-call engineers don’t start from zero.',
+    bullets: [
+      'Built event-driven multi-agent orchestration on MCP tooling for WhatsApp root-cause analysis, cutting on-call triage time by 50%.',
+      'Designed a performance platform of 20+ agents with anomaly detection, monitoring WhatsApp, Instagram, Facebook and the CDN with automated reporting.',
+      'Engineered an MCP abstraction layer between network infrastructure and AI systems for deterministic tool-calling workflows.',
+    ],
+    stack: ['MCP', 'Multi-agent systems', 'Python', 'Anomaly detection'],
+  },
+  {
+    org: 'Versa Networks',
+    title: 'Software Engineer I',
+    kind: 'Full-time',
+    window: 'Jun 2024 – Aug 2025',
+    place: 'Bangalore, India',
+    lead: 'Backend services and data pipelines for an SD-WAN and security platform.',
+    bullets: [
+      'Developed high-concurrency REST APIs in Go and Cassandra serving 30,000+ requests per second, monitored with Prometheus and Grafana.',
+      'Analysed VirusTotal threat-feed data with Python and BigQuery and predicted threat patterns with ML models.',
+      'Containerised backend microservices with Docker and Kubernetes and deployed the pipelines to GCP.',
+    ],
+    stack: ['Go', 'Cassandra', 'BigQuery', 'Docker', 'Kubernetes', 'GCP'],
+  },
+  {
+    org: 'Versa Networks',
+    title: 'Software Engineer Intern',
+    kind: 'Internship',
+    window: 'Feb – Jun 2024',
+    place: 'Bangalore, India',
+    lead: 'Turned messy appliance logs into numbers the business could bill from.',
+    bullets: [
+      'Automated device-usage tracking, reducing billing turnaround from 7 days to under an hour.',
+      'Built anomaly detection over inconsistent logs, using state machines to track device state.',
+      'Modelled director-log telemetry with MongoDB and Python and surfaced health metrics in Prometheus.',
+      'Shipped Flask and FastAPI microservices with Docker Compose.',
+    ],
+    stack: ['Python', 'MongoDB', 'FastAPI', 'Flask', 'Prometheus'],
+  },
+];
+
+export const projects = [
+  {
+    name: 'Enterprise network automation platform',
+    course: 'CSCI 5840 Advanced Network Automation · with Network Management (CSCI 5180)',
+    window: '2026 — ongoing',
+    scenes: 'automation',
+    summary:
+      'A 16-node dual-stack enterprise network in Containerlab, run like production: a source of truth, CI-validated changes, live telemetry, drift recovery and tests that gate every deploy.',
+    bullets: [
+      'Tiered design on Arista cEOS and FRR: eBGP to an ISP, OSPF/OSPFv3 core, RIP at the edge with redistribution, VRRP gateways, stateful NAT with conntrackd session sync.',
+      'Changes start as YAML + Jinja2, are validated in an isolated three-vendor Containerlab matrix, promoted with SHA-256 manifests and deployed by Jenkins over Netmiko, with rollback.',
+      'Telemetry on four paths: SNMP and gNMI into Prometheus, traps and syslog into a MongoDB data lake, all in Grafana with email alerts.',
+      'Hourly drift detection and recovery, CPU alerting, daily credential rotation, a TACACS+ MFA pilot and NetBox IPAM.',
+      '1,016 unit tests behind a custom coverage gate: 46/46 tools and 369/369 functions covered.',
+      'Earlier in 2026: BGP/OSPF automation on Cisco routers with Netmiko, NAPALM, Ansible and NETCONF.',
+    ],
+    stack: ['Containerlab', 'Arista cEOS', 'FRR', 'Jenkins', 'Netmiko', 'Jinja2', 'gNMI', 'SNMP', 'Prometheus', 'Grafana', 'MongoDB', 'NetBox'],
+  },
+  {
+    name: 'AI in the SDN control loop',
+    course: 'CSCI 5280 Software-Defined Networking · labs 6–8',
+    window: '2026',
+    scenes: 'aiSdn',
+    summary:
+      'LLMs that read OpenFlow telemetry, turn plain English into validated policy and classify threats, with a human able to approve before anything changes.',
+    bullets: [
+      'AI Flow Analyst: a collector pulls flow and port stats from Ryu and Open vSwitch, an LLM analyses them as text and structured JSON, and an MCP server exposes it all to agents.',
+      'Natural-language controller: four typed MCP tools (block, allow, rate-limit, prioritize) produce schema-validated policy drafts and structured rejections.',
+      'Closed-loop response: detect port scans, UDP floods and unauthorized flows, classify them with an LLM, then drop or rate-limit in human-approval or automatic mode.',
+    ],
+    stack: ['Ryu', 'OpenFlow 1.3', 'Mininet', 'Open vSwitch', 'MCP', 'LLMs', 'Python', 'MongoDB'],
+  },
+  {
+    name: 'OpenFlow & SDN foundations',
+    course: 'CSCI 5280 Software-Defined Networking · labs 1–5',
+    window: '2026',
+    scenes: 'openflow',
+    summary:
+      'The groundwork under the AI work: OpenFlow down to the packet, controllers reaching switches across routed networks, and SDN apps people can operate.',
+    bullets: [
+      'Captured and decoded OpenFlow 1.3 handshakes, PACKET_IN/OUT and FLOW_MOD in Wireshark, including a version-mismatch failure.',
+      'A hybrid network: a Floodlight controller reaching Mininet switches across GNS3 Cisco routers.',
+      'REST-driven routing, firewall and QoS on Ryu, with VLAN flows verified from packet captures.',
+      'SDN security: caught a fake-switch PACKET_IN flood and auto-blocked only that connection with iptables, with host traffic unaffected.',
+      'A Flask operator app that drives static routing and a default-deny firewall through Floodlight’s REST API.',
+      'Midterm: Python automation from GNS3 OSPF to Ryu, with a live PACKET_IN dashboard.',
+    ],
+    stack: ['OpenFlow', 'Floodlight', 'Ryu', 'Mininet', 'GNS3', 'Wireshark', 'Flask'],
+  },
+  {
+    name: 'Enterprise & ISP network labs',
+    course: 'CU Boulder network engineering labs',
+    window: '2025 — ongoing',
+    scenes: 'mpls',
+    summary: 'Multi-site topologies built from the switch up, then failed on purpose to check they recover.',
+    bullets: [
+      'VLANs, trunking, STP/RSTP and HSRP for gateway redundancy.',
+      'RIP, EIGRP and multi-area OSPFv2/v3 with redistribution and convergence tuning.',
+      'MPLS with RSVP-TE tunnels for traffic engineering and bandwidth guarantees.',
+      'Dual-stack IPv4/IPv6 with IPsec tunnels and NAT-PT.',
+    ],
+    stack: ['OSPF', 'EIGRP', 'MPLS', 'RSVP-TE', 'HSRP', 'IPsec', 'IPv6'],
+  },
+  {
+    name: 'Network applications in C/C++',
+    course: 'Network Systems',
+    window: '2025 — ongoing',
+    scenes: 'proxy',
+    summary: 'Protocol work from the socket up: servers, a caching proxy, a file-transfer protocol and a small distributed file system.',
+    bullets: [
+      'Multithreaded TCP/UDP servers and a custom UDP file-transfer protocol.',
+      'HTTP proxy with pipelining, persistent connections, MD5-keyed caching, prefetching and a URL blocklist.',
+      'Distributed file system with chunking, redundancy and MD5-based placement.',
+    ],
+    stack: ['C / C++', 'POSIX threads', 'Sockets', 'HTTP', 'PostgreSQL'],
+  },
+];
+
+// Before networking — the ML years. Kept, because they explain the agents.
+export const earlier = [
+  {
+    name: 'Schizo AI',
+    note: 'Explainable ResNet over EEG signals for early schizophrenia detection. Published at ICADDI 2024.',
+    year: '2023–24',
+  },
+  {
+    name: 'Tenali',
+    note: 'Legal-assistance engine for court backlogs. Won Smart India Hackathon 2022 on the DRDO track.',
+    year: '2022',
+  },
+  {
+    name: 'Green Guru',
+    note: 'Crop recommendation and leaf-disease diagnosis for farmers.',
+    year: '2022–23',
+  },
+];
+
+export const roles = [
+  { org: 'AppSynergies', title: 'ML Research Intern', year: '2024', note: 'Ensemble models that cut fake profiles by 35%.' },
+  { org: 'IIT Bhilai', title: 'Research Intern', year: '2023–24', note: 'Alternative credit scoring from transaction data.' },
+  { org: 'AutoSky Aerospace (IISc)', title: 'Project Intern', year: '2023', note: '+20% night-time detection with YOLOv8.' },
+  { org: 'Brane Enterprises', title: 'Software Development Intern', year: '2022', note: 'Async ML validation backend with FastAPI and Redis.' },
+  { org: 'Amazon ML Summer School', title: 'ML Apprentice', year: '2022', note: 'Competitive selection.' },
+];
+
+export const recognition = [
+  { what: 'Winner', of: 'Smart India Hackathon 2022 — DRDO track', year: '2022' },
+  { what: 'Finalist & Best Contributor', of: 'UNESCO India–Africa Hackathon', year: '2022' },
+  { what: 'Paper', of: 'Explainable AI in the Context of Schizophrenia — ICADDI', year: '2024' },
+];
+
+export const toolbox = [
+  { group: 'Protocols', items: ['TCP/IP', 'IPv4 / IPv6', 'BGP', 'OSPF', 'MPLS', 'RSVP-TE', 'STP / RSTP', 'DNS', 'DHCP', 'NAT', 'IPsec', 'SDN'] },
+  { group: 'Automation', items: ['Netmiko', 'NAPALM', 'Ansible', 'Jinja2', 'NETCONF', 'Jenkins', 'CI/CD', 'IaC'] },
+  { group: 'Languages', items: ['Python', 'Go', 'C / C++', 'Bash', 'SQL'] },
+  { group: 'Data', items: ['Cassandra', 'PostgreSQL', 'MongoDB', 'InfluxDB', 'BigQuery', 'Redis'] },
+  { group: 'Infrastructure', items: ['Linux', 'Docker', 'Kubernetes', 'GCP', 'AWS', 'NGINX', 'Prometheus', 'Grafana'] },
+  { group: 'Agentic AI', items: ['MCP', 'Multi-agent systems', 'Orchestration', 'Autonomous RCA', 'Tool calling'] },
+];
+
+export const education = [
+  {
+    school: 'University of Colorado Boulder',
+    degree: 'M.S. Network Engineering',
+    window: '2025 – May 2027',
+    gpa: '3.8',
+    courses: 'Enterprise Networks · Network Systems · SDN · Datacenter Networks · Advanced Network Automation · Machine Learning',
+  },
+  {
+    school: 'Dayananda Sagar College of Engineering',
+    degree: 'B.E. Computer Science & Engineering',
+    window: '2020 – 2024',
+    gpa: '3.76',
+    courses: 'Data Structures & Algorithms · Operating Systems · Computer Networks · Databases · Cloud Computing',
+  },
+];

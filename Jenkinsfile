@@ -1,67 +1,80 @@
+// dheerajgajula.com: a push to master is built, tested and live in a few minutes.
+//
+// GitHub webhook → Jenkins (boulderserver) → image tagged with the commit →
+// candidate container smoke-tested on loopback → swapped in on :3010 with
+// rollback → verified through GCP nginx and Cloudflare at the public URL.
 pipeline {
-    agent any
-
+    // Docker runs on the controller host, which is also the serving host.
+    agent { label 'built-in' }
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+        timestamps()
+        timeout(time: 20, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
     triggers {
         githubPush()
-        pollSCM('H/2 * * * *')
+        // safety net in case a webhook delivery is missed
+        pollSCM('H/15 * * * *')
     }
-
     environment {
-        CONTAINER_NAME = 'portfolio'
-        IMAGE_NAME     = 'portfolio-v3:latest'
-        PORT           = '3010'
+        IMAGE_REPOSITORY = 'portfolio-v3'
+        CONTAINER_NAME   = 'portfolio'
+        HOST_PORT        = '3010'
+        PUBLIC_URL       = 'https://dheerajgajula.com'
     }
-
     stages {
-        stage('1. Checkout Code') {
+        stage('Checkout') {
             steps {
-                echo "=== Checking out repository from GitHub ==="
+                deleteDir()
                 checkout scm
+                script {
+                    env.REVISION = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    env.IMAGE = "${env.IMAGE_REPOSITORY}:${env.REVISION}"
+                }
+                sh 'git --no-pager log -1 --format="%h %an: %s"'
             }
         }
-
-        stage('2. Build Docker Image') {
+        stage('Lint CI scripts') {
             steps {
-                echo "=== Building Docker image ${IMAGE_NAME} ==="
-                sh """
-                    docker build -t ${IMAGE_NAME} -f Dockerfile .
-                """
+                sh 'for f in ci/*.sh; do sh -n "$f"; done'
             }
         }
-
-        stage('3. Deploy Container') {
+        stage('Build image') {
             steps {
-                echo "=== Deploying container ${CONTAINER_NAME} on port ${PORT} ==="
-                sh """
-                    docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
-                    docker run -d --name ${CONTAINER_NAME} --restart unless-stopped -p ${PORT}:${PORT} ${IMAGE_NAME}
-                """
+                sh 'docker build --pull --build-arg "REVISION=$REVISION" -t "$IMAGE" .'
             }
         }
-
-        stage('4. Health Check') {
+        stage('Test candidate') {
             steps {
-                echo "=== Verifying deployment health ==="
-                sh """
-                    sleep 3
-                    STATUS=\$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:${PORT}/)
-                    echo "[+] Local Container HTTP Status: \${STATUS}"
-                    if [ "\${STATUS}" != "200" ]; then
-                        echo "[-] Health check failed with HTTP \${STATUS}"
-                        exit 1
-                    fi
-                    echo "[+] Portfolio deployment is healthy and serving HTTP 200!"
-                """
+                sh 'sh ci/candidate.sh "$IMAGE" "$REVISION"'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'sh ci/deploy.sh "$IMAGE" "$REVISION"'
+                sh 'docker tag "$IMAGE" "$IMAGE_REPOSITORY:latest"'
+            }
+        }
+        stage('Verify public site') {
+            steps {
+                sh 'sh ci/smoke.sh "$PUBLIC_URL" "$REVISION" 30'
+            }
+        }
+        stage('Prune old images') {
+            steps {
+                // keep the newest three releases for manual rollback
+                sh '''
+                    docker image ls "$IMAGE_REPOSITORY" --format '{{.Tag}}' \
+                        | grep -E '^[0-9a-f]{40}$' | tail -n +4 \
+                        | while read -r tag; do docker rmi "$IMAGE_REPOSITORY:$tag" >/dev/null 2>&1 || true; done
+                '''
             }
         }
     }
-
     post {
-        success {
-            echo "[✓] Portfolio CI/CD Pipeline succeeded. Live at https://dheerajgajula.com"
-        }
-        failure {
-            echo "[✗] Portfolio CI/CD Pipeline failed! Check logs above."
-        }
+        success { echo "Live at ${env.PUBLIC_URL} (${env.REVISION})" }
+        failure { echo 'Pipeline failed. If it failed during Deploy, the previous container was restored.' }
     }
 }
