@@ -253,36 +253,6 @@ export const openflowScenes = [
   },
 ];
 
-export const mplsScenes = [
-  {
-    id: 'te',
-    tab: 'TE failover',
-    title: 'isp-core',
-    caption: 'Illustration of the MPLS traffic-engineering failover built in the ISP labs: RSVP-TE moves the tunnel to its secondary path.',
-    nodes: {
-      ce1: { x: 40, y: 150, label: 'ce1', kind: 'host' },
-      pe1: { x: 130, y: 150, label: 'pe1', kind: 'router' },
-      p1: { x: 260, y: 66, label: 'p1', kind: 'router' },
-      p2: { x: 260, y: 234, label: 'p2', kind: 'router' },
-      pe2: { x: 390, y: 150, label: 'pe2', kind: 'router' },
-      ce2: { x: 480, y: 150, label: 'ce2', kind: 'host' },
-    },
-    links: [['ce1', 'pe1'], ['pe1', 'p1'], ['pe1', 'p2'], ['p1', 'p2'], ['p1', 'pe2'], ['p2', 'pe2'], ['pe2', 'ce2']],
-    base: {
-      status: { label: 'LSP up', tone: 'up' },
-      flows: [{ path: ['ce1', 'pe1', 'p1', 'pe2', 'ce2'], tone: 'traffic', n: 3 }],
-    },
-    idle: 'tunnel 1 · explicit path via p1 · bandwidth reserved',
-    steps: [
-      { t: 1800, who: 'p1', tone: 'down', msg: 'link p1 ↔ pe2 down', status: { label: 'Path failed', tone: 'down' }, links: { 'p1|pe2': 'down' }, flows: [{ path: ['ce1', 'pe1', 'p1'], tone: 'traffic', n: 2 }] },
-      { t: 3000, who: 'rsvp', tone: 'down', msg: 'PathErr → head-end pe1' },
-      { t: 4200, who: 'pe1', tone: 'agent', msg: 'CSPF recompute · secondary path via p2', nodes: { pe1: 'hot' } },
-      { t: 5400, who: 'rsvp', msg: 'Path / Resv along p2 · bandwidth reserved', links: { 'pe1|p2': 'changed', 'p2|pe2': 'changed' } },
-      { t: 6600, who: 'pe1', tone: 'up', msg: 'tunnel up on secondary · traffic restored', status: { label: 'Rerouted', tone: 'up' }, nodes: { pe1: 'ok' }, flows: [{ path: ['ce1', 'pe1', 'p2', 'pe2', 'ce2'], tone: 'traffic', n: 3 }] },
-    ],
-    end: 11000,
-  },
-];
 
 export const proxyScenes = [
   {
@@ -315,6 +285,35 @@ export const proxyScenes = [
 ];
 
 export const dcnScenes = [
+  {
+    id: 'lag',
+    tab: 'Port-channel hashing',
+    title: 'asw6-asw8-po',
+    caption: 'Replay of the CSCI 5260 port-channel lab on Arista switches. Each member was shaped to 50 Mb/s; the throughput figures are from our iperf3 runs, and the hosts are simplified.',
+    nodes: {
+      vm1: { x: 46, y: 150, label: 'esxi-1 VM', kind: 'host' },
+      asw6: { x: 145, y: 150, label: 'asw6', kind: 'router' },
+      m1: { x: 262, y: 60, label: 'member 1', kind: 'svc' },
+      m2: { x: 262, y: 120, label: 'member 2', kind: 'svc' },
+      m3: { x: 262, y: 180, label: 'member 3', kind: 'svc' },
+      m4: { x: 262, y: 240, label: 'member 4', kind: 'svc' },
+      asw8: { x: 380, y: 150, label: 'asw8', kind: 'router' },
+      h2: { x: 474, y: 70, label: 'vm .2', kind: 'host' },
+      h3: { x: 474, y: 150, label: 'vm .3', kind: 'host' },
+      h5: { x: 474, y: 230, label: 'vm .5', kind: 'host' },
+    },
+    links: [['vm1', 'asw6'], ['asw6', 'm1'], ['asw6', 'm2'], ['asw6', 'm3'], ['asw6', 'm4'], ['m1', 'asw8'], ['m2', 'asw8'], ['m3', 'asw8'], ['m4', 'asw8'], ['asw8', 'h2'], ['asw8', 'h3'], ['asw8', 'h5']],
+    base: { status: { label: 'Po1 up · LACP', tone: 'up' }, flows: [] },
+    idle: 'port-channel asw6 ↔ asw8 · four members, each shaped to 50 Mb/s',
+    steps: [
+      { t: 1000, who: 'iperf3', msg: '500 Mb/s of UDP toward one server', flows: [{ path: ['vm1', 'asw6', 'm1', 'asw8', 'h2'], tone: 'traffic', n: 4, speed: 1.6 }], links: { 'asw6|m1': 'active', 'm1|asw8': 'active' } },
+      { t: 2400, who: 'asw6', tone: 'down', msg: 'one flow hashes to one member · heavy loss', nodes: { m1: 'down' }, status: { label: 'Dropping', tone: 'down' } },
+      { t: 3800, who: 'asw6', tone: 'agent', msg: 'load-balance on source and destination IP', nodes: { asw6: 'changed', m1: 'idle' }, links: { 'asw6|m1': 'up', 'm1|asw8': 'up' }, flows: [] },
+      { t: 5000, who: 'iperf3', msg: 'three 50 Mb/s flows to .2, .3 and .5', links: { 'asw6|m1': 'changed', 'm1|asw8': 'changed', 'asw6|m2': 'changed', 'm2|asw8': 'changed', 'asw6|m3': 'changed', 'm3|asw8': 'changed' }, flows: [{ path: ['vm1', 'asw6', 'm1', 'asw8', 'h2'], tone: 'traffic', n: 2 }, { path: ['vm1', 'asw6', 'm2', 'asw8', 'h3'], tone: 'traffic', n: 2 }, { path: ['vm1', 'asw6', 'm3', 'asw8', 'h5'], tone: 'traffic', n: 2 }] },
+      { t: 6400, who: 'measured', tone: 'up', msg: '150 Mb/s delivered across three members', nodes: { m1: 'ok', m2: 'ok', m3: 'ok' }, status: { label: '150 Mb/s', tone: 'up' } },
+    ],
+    end: 10500,
+  },
   {
     id: 'mpls-vpn',
     tab: 'MPLS L3 VPN',
@@ -491,5 +490,33 @@ export const routingScenes = [
       { t: 6300, who: 'measured', tone: 'up', msg: 'reconverged in ~15 s, not 30: triggered updates', nodes: { r3: 'ok' }, status: { label: 'Reconverged', tone: 'up' }, flows: [{ path: ['r1', 'r2', 'r3', 'r4', 'r5'], tone: 'traffic', n: 3 }] },
     ],
     end: 10000,
+  },
+  {
+    id: 'te',
+    tab: 'TE failover',
+    title: 'isp-core',
+    caption: 'Illustration of the MPLS traffic-engineering failover built in the ISP labs: RSVP-TE moves the tunnel to its secondary path.',
+    nodes: {
+      ce1: { x: 40, y: 150, label: 'ce1', kind: 'host' },
+      pe1: { x: 130, y: 150, label: 'pe1', kind: 'router' },
+      p1: { x: 260, y: 66, label: 'p1', kind: 'router' },
+      p2: { x: 260, y: 234, label: 'p2', kind: 'router' },
+      pe2: { x: 390, y: 150, label: 'pe2', kind: 'router' },
+      ce2: { x: 480, y: 150, label: 'ce2', kind: 'host' },
+    },
+    links: [['ce1', 'pe1'], ['pe1', 'p1'], ['pe1', 'p2'], ['p1', 'p2'], ['p1', 'pe2'], ['p2', 'pe2'], ['pe2', 'ce2']],
+    base: {
+      status: { label: 'LSP up', tone: 'up' },
+      flows: [{ path: ['ce1', 'pe1', 'p1', 'pe2', 'ce2'], tone: 'traffic', n: 3 }],
+    },
+    idle: 'tunnel 1 · explicit path via p1 · bandwidth reserved',
+    steps: [
+      { t: 1800, who: 'p1', tone: 'down', msg: 'link p1 ↔ pe2 down', status: { label: 'Path failed', tone: 'down' }, links: { 'p1|pe2': 'down' }, flows: [{ path: ['ce1', 'pe1', 'p1'], tone: 'traffic', n: 2 }] },
+      { t: 3000, who: 'rsvp', tone: 'down', msg: 'PathErr → head-end pe1' },
+      { t: 4200, who: 'pe1', tone: 'agent', msg: 'CSPF recompute · secondary path via p2', nodes: { pe1: 'hot' } },
+      { t: 5400, who: 'rsvp', msg: 'Path / Resv along p2 · bandwidth reserved', links: { 'pe1|p2': 'changed', 'p2|pe2': 'changed' } },
+      { t: 6600, who: 'pe1', tone: 'up', msg: 'tunnel up on secondary · traffic restored', status: { label: 'Rerouted', tone: 'up' }, nodes: { pe1: 'ok' }, flows: [{ path: ['ce1', 'pe1', 'p2', 'pe2', 'ce2'], tone: 'traffic', n: 3 }] },
+    ],
+    end: 11000,
   },
 ];
