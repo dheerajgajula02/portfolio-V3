@@ -192,7 +192,7 @@ export const work = [
 export const projects = [
   {
     name: 'Enterprise network automation platform',
-    course: 'CSCI 5840 Advanced Network Automation · with Network Management (CSCI 5180)',
+    course: 'CSCI 5840 Advanced Network Automation',
     window: '2026 — ongoing',
     scenes: 'automation',
     summary:
@@ -203,14 +203,13 @@ export const projects = [
       'Telemetry on four paths: SNMP and gNMI into Prometheus, traps and syslog into a MongoDB data lake, all in Grafana with email alerts.',
       'Hourly drift detection and recovery, CPU alerting, daily credential rotation, a TACACS+ MFA pilot and NetBox IPAM.',
       '1,016 unit tests behind a custom coverage gate: 46/46 tools and 369/369 functions covered.',
-      'Earlier in 2026: BGP/OSPF automation on Cisco routers with Netmiko, NAPALM, Ansible and NETCONF.',
     ],
     stack: ['Containerlab', 'Arista cEOS', 'FRR', 'Jenkins', 'Netmiko', 'Jinja2', 'gNMI', 'SNMP', 'Prometheus', 'Grafana', 'MongoDB', 'NetBox'],
   },
   {
     name: 'AI in the SDN control loop',
     course: 'CSCI 5280 Software-Defined Networking · labs 6–8',
-    window: '2026',
+    window: 'Fall 2026',
     scenes: 'aiSdn',
     summary:
       'LLMs that read OpenFlow telemetry, turn plain English into validated policy and classify threats, with a human able to approve before anything changes.',
@@ -224,7 +223,7 @@ export const projects = [
   {
     name: 'OpenFlow & SDN foundations',
     course: 'CSCI 5280 Software-Defined Networking · labs 1–5',
-    window: '2026',
+    window: 'Fall 2026',
     scenes: 'openflow',
     summary:
       'The groundwork under the AI work: OpenFlow down to the packet, controllers reaching switches across routed networks, and SDN apps people can operate.',
@@ -237,6 +236,48 @@ export const projects = [
       'Midterm: Python automation from GNS3 OSPF to Ryu, with a live PACKET_IN dashboard.',
     ],
     stack: ['OpenFlow', 'Floodlight', 'Ryu', 'Mininet', 'GNS3', 'Wireshark', 'Flask'],
+  },
+  {
+    name: 'Datacenter networks',
+    course: 'CSCI 5260 Datacenter Networks',
+    window: 'Fall 2026',
+    scenes: 'dcn',
+    summary: 'Fabrics and the services that run on them: spine-leaf design, gateway redundancy, MPLS VPNs and port-level security.',
+    bullets: [
+      'Spine-leaf (CLOS) fabric design with MLAG/EtherChannel, STP/MST and HSRP/VRRP/GLBP gateway redundancy.',
+      'MPLS L3 VPN on eight GNS3 routers: VPNv4 exchange with RD/RT design, a BGP-free core, and customer isolation verified in packet captures.',
+      '802.1X with RADIUS-assigned VLANs and per-role router ACLs for a hotel LAN, with a guest portal.',
+      'QoS (CBWFQ, WRED, shaping and policing) and VMware virtual networking.',
+    ],
+    stack: ['MPLS', 'BGP VPNv4', 'OSPF', 'LDP', 'GNS3', '802.1X', 'RADIUS', 'Cumulus', 'Wireshark'],
+  },
+  {
+    name: 'Network management system',
+    course: 'CSCI 5180 Network Management & Automation',
+    window: 'Spring 2026',
+    scenes: 'netman',
+    summary: 'A small NMS for a fleet of Cisco routers: it watches them, backs them up, and undoes changes that break the network.',
+    bullets: [
+      'Async Python SNMP poller behind a custom Prometheus exporter, with Grafana dashboards for CPU, memory and per-interface traffic and errors.',
+      'Flask + MongoDB backup service with a staged lifecycle: beta, golden running, golden and nightly configs.',
+      'Jenkins pipelines: a ping test after every change that promotes or rolls back on its own, and a nightly backup of every router.',
+      'Configuration and provisioning with Netmiko, NAPALM, Ansible, Jinja2 and NETCONF.',
+    ],
+    stack: ['Python', 'SNMP', 'Prometheus', 'Grafana', 'Flask', 'MongoDB', 'Jenkins', 'Netmiko', 'NAPALM', 'Ansible', 'NETCONF'],
+  },
+  {
+    name: 'IP routing & Internet policy',
+    course: 'CSCI 5170 IP Routing Protocols & Policies',
+    window: 'Spring 2026',
+    scenes: 'routing',
+    summary: 'How routes get chosen inside a network and between networks, configured by hand on Cisco routers.',
+    bullets: [
+      'RIP, single- and multi-area OSPF and redistribution, with failover timed from debug logs.',
+      'An ISP edge: route-maps per relationship (customer, peer, transit) and communities that decide which routes go where.',
+      'Customers attached statically and over eBGP, with transit and peering to two upstream ASes.',
+      'BGP path selection, route filtering and policy-based routing.',
+    ],
+    stack: ['BGP', 'OSPF', 'RIP', 'Route-maps', 'Communities', 'Cisco IOS', 'GNS3'],
   },
   {
     name: 'Enterprise & ISP network labs',
@@ -254,8 +295,8 @@ export const projects = [
   },
   {
     name: 'Network applications in C/C++',
-    course: 'Network Systems',
-    window: '2025 — ongoing',
+    course: 'CSCI 5273 Network Systems',
+    window: 'Fall 2025',
     scenes: 'proxy',
     summary: 'Protocol work from the socket up: servers, a caching proxy, a file-transfer protocol and a small distributed file system.',
     bullets: [
