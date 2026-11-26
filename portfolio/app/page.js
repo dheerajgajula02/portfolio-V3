@@ -135,6 +135,11 @@ export default function Page() {
                       {p.bullets.map((b) => <li key={b}>{b}</li>)}
                     </ul>
                     <Chips items={p.stack} />
+                    {p.repository && (
+                      <p className="project-repo">
+                        <a href={p.repository}>GitHub repository</a>
+                      </p>
+                    )}
                   </div>
                   <div className="proj-viz">
                     <Replay scenes={scenes[`${p.scenes}Scenes`]} label={p.name} />

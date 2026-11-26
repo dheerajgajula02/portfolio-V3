@@ -76,6 +76,82 @@ export const automationScenes = [
     ],
     end: 13000,
   },
+  {
+    id: 'ai-troubleshooting',
+    tab: 'AI troubleshooting',
+    title: 'internet reachability incident',
+    caption: 'A condensed replay of a recorded incident. One forwarding change was kept after reachability recovered and the health checks found no new failures.',
+    nodes: {
+      host: { x: 50, y: 110, label: 'host h1', kind: 'host' },
+      r3: { x: 262, y: 110, label: 'r3', kind: 'router' },
+      isp: { x: 465, y: 110, label: 'ISP', kind: 'router' },
+      rules: { x: 81, y: 235, label: 'diagnosis rules', kind: 'svc' },
+      ai: { x: 262, y: 235, label: 'support agent', kind: 'ctrl' },
+      memory: { x: 441, y: 235, label: 'incident history', kind: 'svc' },
+    },
+    links: [
+      ['host', 'r3'], ['r3', 'isp'], ['rules', 'ai', 'ctrl'],
+      ['ai', 'r3', 'mgmt'], ['memory', 'ai', 'ctrl'],
+    ],
+    base: {
+      status: { label: 'Reachable', tone: 'up' },
+      flows: [{ path: ['host', 'r3', 'isp'], tone: 'traffic' }],
+    },
+    idle: 'Enterprise lab · h1 reaches upstream through r3',
+    steps: [
+      { t: 1000, who: 'sweep', tone: 'down', msg: 'h1 loses internet reachability', status: { label: 'Unreachable', tone: 'down' }, nodes: { r3: 'down' }, flows: [{ path: ['host', 'r3'], tone: 'warn' }] },
+      { t: 2400, who: 'rules', msg: 'Diagnosis finds forwarding disabled on r3', nodes: { rules: 'changed' } },
+      { t: 3700, who: 'AI check', tone: 'agent', msg: 'Read-only checks confirm the symptom persists', status: { label: 'Investigating', tone: 'warn' }, nodes: { ai: 'hot' }, flows: [{ path: ['rules', 'ai', 'r3'], tone: 'control' }] },
+      { t: 5000, who: 'agent', tone: 'agent', msg: 'Review known-good state and incident history', nodes: { memory: 'hot' }, flows: [{ path: ['memory', 'ai'], tone: 'control' }] },
+      { t: 6400, who: 'change lock', tone: 'agent', msg: 'Restore forwarding in one transaction', status: { label: 'Verifying', tone: 'warn' }, nodes: { r3: 'changed' }, flows: [{ path: ['ai', 'r3'], tone: 'control' }] },
+      { t: 7900, who: 'health check', tone: 'up', msg: 'h1 reaches the internet · no new failures', nodes: { host: 'ok', r3: 'ok', isp: 'ok' }, flows: [{ path: ['host', 'r3', 'isp'], tone: 'traffic' }] },
+      { t: 9400, who: 'audit', tone: 'up', msg: 'Change kept · one repair recorded', status: { label: 'Repair verified', tone: 'up' }, nodes: { ai: 'ok', memory: 'idle' } },
+    ],
+    end: 12600,
+  },
+];
+
+const leaf4ViaSpine1 = { path: ['leaf1', 'spine1', 'leaf4', 'host'], tone: 'traffic' };
+const leaf4ViaSpine2 = { path: ['leaf1', 'spine2', 'leaf4', 'host'], tone: 'traffic' };
+
+export const networkRlScenes = [
+  {
+    id: 'leaf-isolation',
+    tab: 'Leaf isolation',
+    title: 's10 · FRR leaf-spine fabric',
+    caption: 'A condensed replay of Muse Spark 1.3 on scenario s10. The fabric is simplified, and the final adjacency count is from the independent grader.',
+    nodes: {
+      agent: { x: 87, y: 34, label: 'Muse Spark', kind: 'ctrl' },
+      grader: { x: 432, y: 34, label: 'grader', kind: 'svc' },
+      spine1: { x: 173, y: 100, label: 'spine 1', kind: 'router' },
+      spine2: { x: 348, y: 100, label: 'spine 2', kind: 'router' },
+      leaf1: { x: 64, y: 211, label: 'leaf 1', kind: 'router' },
+      leaf2: { x: 193, y: 211, label: 'leaf 2', kind: 'router' },
+      leaf3: { x: 326, y: 211, label: 'leaf 3', kind: 'router' },
+      leaf4: { x: 454, y: 211, label: 'leaf 4', kind: 'router' },
+      host: { x: 454, y: 267, label: 'server', kind: 'host' },
+    },
+    links: [
+      ['spine1', 'leaf1'], ['spine1', 'leaf2'], ['spine1', 'leaf3'], ['spine1', 'leaf4'],
+      ['spine2', 'leaf1'], ['spine2', 'leaf2'], ['spine2', 'leaf3'], ['spine2', 'leaf4'],
+      ['leaf4', 'host'], ['agent', 'spine1', 'mgmt'], ['agent', 'grader', 'ctrl'],
+    ],
+    base: {
+      status: { label: 'Redundant paths', tone: 'up' },
+      flows: [leaf4ViaSpine1, leaf4ViaSpine2],
+    },
+    idle: 'Baseline · leaf 4 is reachable through both spines',
+    steps: [
+      { t: 1100, who: 'testbed', tone: 'down', msg: 'Two faults isolate leaf 4 · OSPF 20/24', status: { label: 'Leaf isolated', tone: 'down' }, links: { 'spine1|leaf4': 'down', 'spine2|leaf4': 'down' }, nodes: { leaf4: 'down' }, flows: [] },
+      { t: 2600, who: 'agent', tone: 'agent', msg: 'Inspect interface state, neighbors and routes over MCP', nodes: { agent: 'hot' }, flows: [{ path: ['agent', 'spine1'], tone: 'control' }] },
+      { t: 4200, who: 'diagnosis', msg: 'One uplink is down · the other cannot form OSPF' },
+      { t: 5700, who: 'repair 1', tone: 'warn', msg: 'Restore OSPF through spine 2 · one path returns', status: { label: 'One path up', tone: 'warn' }, nodes: { leaf4: 'changed' }, links: { 'spine2|leaf4': 'changed' }, flows: [leaf4ViaSpine2] },
+      { t: 7400, who: 'repair 2', tone: 'agent', msg: 'Bring up the spine 1 uplink · second path returns', links: { 'spine1|leaf4': 'changed' }, flows: [leaf4ViaSpine1, leaf4ViaSpine2] },
+      { t: 9000, who: 'agent', tone: 'agent', msg: 'Submit diagnosis and repair report', status: { label: 'Grading', tone: 'warn' }, nodes: { grader: 'hot' }, flows: [leaf4ViaSpine1, leaf4ViaSpine2, { path: ['agent', 'grader'], tone: 'control', n: 1 }] },
+      { t: 10400, who: 'grader', tone: 'up', msg: '24/24 OSPF adjacencies · ECMP restored · exact repair', status: { label: 'Exact repair', tone: 'up' }, nodes: { grader: 'ok', leaf4: 'ok', host: 'ok' }, flows: [leaf4ViaSpine1, leaf4ViaSpine2] },
+    ],
+    end: 14000,
+  },
 ];
 
 const sdn = {
@@ -374,6 +450,44 @@ export const dcnScenes = [
       { t: 10600, who: 'policy', tone: 'up', msg: 'each role reaches only what its policy allows', status: { label: 'Roles enforced', tone: 'up' } },
     ],
     end: 14000,
+  },
+  {
+    id: 'wred',
+    tab: 'QoS & WRED',
+    title: 'Arista egress queues',
+    caption: 'A condensed replay of the hardware WRED lab. The queue counters shown here agreed with receiver-side iperf3 measurements to within a fraction of a percentage point.',
+    nodes: {
+      tx: { x: 55, y: 150, label: 'iperf3 TX', kind: 'host' },
+      sw: { x: 173, y: 150, label: 'Arista EOS', kind: 'switch' },
+      gold: { x: 313, y: 47, label: 'Gold · UC5', kind: 'svc' },
+      silver: { x: 313, y: 116, label: 'Silver · UC3', kind: 'svc' },
+      bronze: { x: 313, y: 185, label: 'Bronze · UC2', kind: 'svc' },
+      copper: { x: 313, y: 254, label: 'Copper · UC1', kind: 'svc' },
+      rx: { x: 464, y: 150, label: 'iperf3 RX', kind: 'host' },
+    },
+    links: [
+      ['tx', 'sw'], ['sw', 'gold'], ['sw', 'silver'], ['sw', 'bronze'], ['sw', 'copper'],
+      ['gold', 'rx'], ['silver', 'rx'], ['bronze', 'rx'], ['copper', 'rx'],
+    ],
+    base: { status: { label: 'Queues ready', tone: 'up' }, flows: [] },
+    idle: 'Four DSCP classes · one shared egress bottleneck',
+    steps: [
+      { t: 1100, who: 'iperf3', msg: 'Offer four UDP flows with distinct DSCP markings', flows: [{ path: ['tx', 'sw'], tone: 'traffic', n: 5 }] },
+      {
+        t: 2550, who: 'switch', msg: 'Classify Gold, Silver, Bronze and Copper into separate queues',
+        flows: [
+          { path: ['tx', 'sw', 'gold', 'rx'], tone: 'up' },
+          { path: ['sw', 'silver', 'rx'], tone: 'traffic' },
+          { path: ['sw', 'bronze', 'rx'], tone: 'traffic' },
+          { path: ['sw', 'copper', 'rx'], tone: 'traffic' },
+        ],
+      },
+      { t: 4000, who: 'egress', tone: 'warn', msg: 'Queue pressure rises · WRED starts dropping by class', status: { label: 'Congested', tone: 'warn' }, nodes: { sw: 'changed' } },
+      { t: 5500, who: 'priority', tone: 'up', msg: 'Gold · strict-priority queue · 0% dropped', nodes: { gold: 'ok' } },
+      { t: 7000, who: 'counters', tone: 'warn', msg: 'Silver 33.7% · Bronze 43.2% · Copper 51.8% dropped', nodes: { silver: 'changed', bronze: 'changed', copper: 'changed' } },
+      { t: 8500, who: 'receiver', tone: 'up', msg: 'iperf3 agrees with the hardware counters', status: { label: 'Loss verified', tone: 'up' }, nodes: { rx: 'ok' } },
+    ],
+    end: 12000,
   },
 ];
 
