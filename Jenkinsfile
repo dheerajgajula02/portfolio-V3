@@ -53,7 +53,7 @@ ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL) {
             }
         }
         stage('Remove merged previews') {
-            prunePreviews(site: SITE, repo: 'dheerajgajula02/portfolio-V3')
+            prunePreviews(site: SITE, siteName: 'dheerajgajula.com', repo: 'dheerajgajula02/portfolio-V3')
         }
     } else {
         stage('Preview') {
