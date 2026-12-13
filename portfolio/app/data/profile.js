@@ -164,7 +164,7 @@ export const work = [
     kind: 'Full-time',
     window: 'Jun 2024 – Aug 2025',
     place: 'Bangalore, India',
-    lead: 'Backend services and data pipelines for an SD-WAN and security platform.',
+    lead: 'I worked on autoscaling so Versa’s SD-WAN and security services could handle traffic spikes.',
     bullets: [
       'Developed high-concurrency REST APIs in Go and Cassandra serving 30,000+ requests per second, monitored with Prometheus and Grafana.',
       'Analysed VirusTotal threat-feed data with Python and BigQuery and predicted threat patterns with ML models.',
@@ -197,13 +197,31 @@ export const projects = [
     scenes: 'automation',
     summary:
       'A dual-stack enterprise lab that validates changes before deployment, then uses telemetry, deterministic rules and an AI agent to diagnose and repair incidents.',
-    bullets: [
-      'Tiered design on Arista cEOS and FRR: eBGP to an ISP, OSPF/OSPFv3 core, RIP at the edge with redistribution, VRRP gateways, stateful NAT with conntrackd session sync.',
-      'YAML and Jinja2 changes pass a three-case Containerlab validation matrix before Jenkins deploys them over Netmiko. NetBox tracks the lab’s IP address inventory.',
-      'SNMP and gNMI feed Prometheus, while traps and syslog feed MongoDB. Alarms, polling, Grafana monitors and tickets can trigger a diagnosis against the last known-good state.',
-      '28 diagnosis rules and 13 repair rules handle known failures. When a case needs the AI, it searches telemetry, changes and similar incidents before attempting a bounded repair.',
-      'Repairs run under the same change lock as Jenkins. The system checks that the original symptom cleared and rolls back if anything else breaks. Operators review new rules and monitors before activation.',
-      '1,016 unit tests behind a custom coverage gate: 46/46 tools and 369/369 functions covered.',
+    notes: [
+      {
+        topic: 'Network design',
+        body: 'Tiered design on Arista cEOS and FRR: eBGP to an ISP, OSPF/OSPFv3 core, RIP at the edge with redistribution, VRRP gateways, stateful NAT with conntrackd session sync.',
+      },
+      {
+        topic: 'Change validation', demo: 'change',
+        body: 'YAML and Jinja2 changes pass a three-case Containerlab validation matrix before Jenkins deploys them over Netmiko. NetBox tracks the lab’s IP address inventory.',
+      },
+      {
+        topic: 'Telemetry', demo: 'flap',
+        body: 'SNMP and gNMI feed Prometheus, while traps and syslog feed MongoDB. Alarms, polling, Grafana monitors and tickets can trigger a diagnosis against the last known-good state.',
+      },
+      {
+        topic: 'Diagnosis and repair', demo: 'ai-troubleshooting',
+        body: '28 diagnosis rules and 13 repair rules handle known failures. When a case needs the AI, it searches telemetry, changes and similar incidents before attempting a bounded repair.',
+      },
+      {
+        topic: 'Rollback safeguards',
+        body: 'Repairs run under the same change lock as Jenkins. The system checks that the original symptom cleared and rolls back if anything else breaks. Operators review new rules and monitors before activation.',
+      },
+      {
+        topic: 'Test coverage',
+        body: '1,016 unit tests behind a custom coverage gate: 46/46 tools and 369/369 functions covered.',
+      },
     ],
     stack: ['Containerlab', 'Arista cEOS', 'FRR', 'Jenkins', 'Netmiko', 'Jinja2', 'gNMI', 'SNMP', 'Prometheus', 'Grafana', 'MongoDB', 'NetBox'],
   },
@@ -214,11 +232,23 @@ export const projects = [
     scenes: 'networkRl',
     repository: 'https://github.com/dheerajgajula02/metaGlobalHack',
     summary: 'A repeatable environment for training and evaluating network troubleshooting agents on containerized FRR leaf-spine fabrics.',
-    bullets: [
-      'Generate isolated Containerlab fabrics and repeatable fault scenarios, then give an agent a symptom and typed MCP tools to inspect routing, probe traffic and make scoped repairs.',
-      'An independent grader checks reachability, path redundancy and configuration. Voice and bulk probes record loss, throughput, delay and jitter.',
-      'TimescaleDB records tool calls, network snapshots and verdicts for rollout replay, model comparison and fine-tuning on labeled episodes.',
-      'Muse Spark 1.3 made 30 exact repairs across three repeats of ten fault scenarios and left all three healthy controls untouched.',
+    notes: [
+      {
+        topic: 'Fault scenarios', demo: 'leaf-isolation',
+        body: 'Generate isolated Containerlab fabrics and repeatable fault scenarios, then give an agent a symptom and typed MCP tools to inspect routing, probe traffic and make scoped repairs.',
+      },
+      {
+        topic: 'Independent grading',
+        body: 'An independent grader checks reachability, path redundancy and configuration. Voice and bulk probes record loss, throughput, delay and jitter.',
+      },
+      {
+        topic: 'Episode history',
+        body: 'TimescaleDB records tool calls, network snapshots and verdicts for rollout replay, model comparison and fine-tuning on labeled episodes.',
+      },
+      {
+        topic: 'Benchmark results',
+        body: 'Muse Spark 1.3 made 30 exact repairs across three repeats of ten fault scenarios and left all three healthy controls untouched.',
+      },
     ],
     stack: ['Containerlab', 'FRR', 'OSPF', 'BGP', 'ECMP', 'MCP', 'Muse Spark', 'TimescaleDB', 'Grafana'],
   },
@@ -229,10 +259,19 @@ export const projects = [
     scenes: 'aiSdn',
     summary:
       'LLMs that read OpenFlow telemetry, turn plain English into validated policy and classify threats, with a human able to approve before anything changes.',
-    bullets: [
-      'AI Flow Analyst: a collector pulls flow and port stats from Ryu and Open vSwitch, an LLM analyses them as text and structured JSON, and an MCP server exposes it all to agents.',
-      'Natural-language controller: four typed MCP tools (block, allow, rate-limit, prioritize) produce schema-validated policy drafts and structured rejections.',
-      'Closed-loop response: detect port scans, UDP floods and unauthorized flows, classify them with an LLM, then drop or rate-limit in human-approval or automatic mode.',
+    notes: [
+      {
+        topic: 'Flow analysis',
+        body: 'AI Flow Analyst: a collector pulls flow and port stats from Ryu and Open vSwitch, an LLM analyses them as text and structured JSON, and an MCP server exposes it all to agents.',
+      },
+      {
+        topic: 'Policy validation', demo: 'nl-policy',
+        body: 'Natural-language controller: four typed MCP tools (block, allow, rate-limit, prioritize) produce schema-validated policy drafts and structured rejections.',
+      },
+      {
+        topic: 'Threat response', demo: 'closed-loop',
+        body: 'Closed-loop response: detect port scans, UDP floods and unauthorized flows, classify them with an LLM, then drop or rate-limit in human-approval or automatic mode.',
+      },
     ],
     stack: ['Ryu', 'OpenFlow 1.3', 'Mininet', 'Open vSwitch', 'MCP', 'LLMs', 'Python', 'MongoDB'],
   },
@@ -243,13 +282,31 @@ export const projects = [
     scenes: 'openflow',
     summary:
       'The groundwork under the AI work: OpenFlow down to the packet, controllers reaching switches across routed networks, and SDN apps people can operate.',
-    bullets: [
-      'Captured and decoded OpenFlow 1.3 handshakes, PACKET_IN/OUT and FLOW_MOD in Wireshark, including a version-mismatch failure.',
-      'A hybrid network: a Floodlight controller reaching Mininet switches across GNS3 Cisco routers.',
-      'REST-driven routing, firewall and QoS on Ryu, with VLAN flows verified from packet captures.',
-      'SDN security: caught a fake-switch PACKET_IN flood and auto-blocked only that connection with iptables, with host traffic unaffected.',
-      'A Flask operator app that drives static routing and a default-deny firewall through Floodlight’s REST API.',
-      'Midterm: Python automation from GNS3 OSPF to Ryu, with a live PACKET_IN dashboard.',
+    notes: [
+      {
+        topic: 'OpenFlow messages', demo: 'reactive',
+        body: 'Captured and decoded OpenFlow 1.3 handshakes, PACKET_IN/OUT and FLOW_MOD in Wireshark, including a version-mismatch failure.',
+      },
+      {
+        topic: 'Hybrid topology',
+        body: 'A hybrid network: a Floodlight controller reaching Mininet switches across GNS3 Cisco routers.',
+      },
+      {
+        topic: 'Routing and QoS',
+        body: 'REST-driven routing, firewall and QoS on Ryu, with VLAN flows verified from packet captures.',
+      },
+      {
+        topic: 'Controller protection', demo: 'packet-in-flood',
+        body: 'SDN security: caught a fake-switch PACKET_IN flood and auto-blocked only that connection with iptables, with host traffic unaffected.',
+      },
+      {
+        topic: 'Operator controls', demo: 'webapp',
+        body: 'A Flask operator app that drives static routing and a default-deny firewall through Floodlight’s REST API.',
+      },
+      {
+        topic: 'OSPF automation',
+        body: 'Midterm: Python automation from GNS3 OSPF to Ryu, with a live PACKET_IN dashboard.',
+      },
     ],
     stack: ['OpenFlow', 'Floodlight', 'Ryu', 'Mininet', 'GNS3', 'Wireshark', 'Flask'],
   },
@@ -259,14 +316,35 @@ export const projects = [
     window: 'Fall 2026 — ongoing',
     scenes: 'dcn',
     summary: 'A semester of datacenter networking labs, from switching and failover on Arista hardware to multi-tenant routing, access control and traffic engineering.',
-    bullets: [
-      'BGP refresher: eBGP and iBGP adjacencies, policy and multipath forwarding. Arista switching: 802.1Q trunks, native VLANs and spanning-tree timers.',
-      'Port-channels and MLAG: LACP hashing tested with iperf3 (150 Mb/s across members shaped to 50 Mb/s each), MLAG peer-links and split-brain behaviour.',
-      'HSRP across two VLANs, with load sharing and interface tracking. Migrated to VRRP in stages and measured six seconds of total disruption.',
-      'Modeled propagation delay and designed Clos fabrics, including a study of Facebook’s pod and independent spine-plane design.',
-      'MPLS L3 VPN on eight GNS3 routers: VPNv4 exchange with RD/RT design, a BGP-free core, and customer isolation verified in packet captures.',
-      '802.1X with RADIUS-assigned VLANs and per-role router ACLs for a hotel LAN, with a guest portal.',
-      'Classified and marked seven traffic classes, then tested priority queues, bandwidth allocation, shaping and policing. A separate Arista WRED experiment matched switch drop counters to receiver-side iperf3 loss.',
+    notes: [
+      {
+        topic: 'Routing and switching',
+        body: 'BGP refresher: eBGP and iBGP adjacencies, policy and multipath forwarding. Arista switching: 802.1Q trunks, native VLANs and spanning-tree timers.',
+      },
+      {
+        topic: 'Link aggregation', demo: 'lag',
+        body: 'Port-channels and MLAG: LACP hashing tested with iperf3 (150 Mb/s across members shaped to 50 Mb/s each), MLAG peer-links and split-brain behaviour.',
+      },
+      {
+        topic: 'Gateway failover',
+        body: 'HSRP across two VLANs, with load sharing and interface tracking. Migrated to VRRP in stages and measured six seconds of total disruption.',
+      },
+      {
+        topic: 'Clos fabric design',
+        body: 'Modeled propagation delay and designed Clos fabrics, including a study of Facebook’s pod and independent spine-plane design.',
+      },
+      {
+        topic: 'Tenant isolation', demo: 'mpls-vpn',
+        body: 'MPLS L3 VPN on eight GNS3 routers: VPNv4 exchange with RD/RT design, a BGP-free core, and customer isolation verified in packet captures.',
+      },
+      {
+        topic: 'Access control', demo: 'dot1x',
+        body: '802.1X with RADIUS-assigned VLANs and per-role router ACLs for a hotel LAN, with a guest portal.',
+      },
+      {
+        topic: 'Queuing and packet loss', demo: 'wred',
+        body: 'Classified and marked seven traffic classes, then tested priority queues, bandwidth allocation, shaping and policing. A separate Arista WRED experiment matched switch drop counters to receiver-side iperf3 loss.',
+      },
     ],
     stack: ['Arista EOS', 'LACP', 'MLAG', 'STP', 'HSRP', 'VRRP', 'MPLS', 'BGP VPNv4', '802.1X', 'DiffServ', 'WRED', 'GNS3', 'iperf3'],
   },
@@ -276,11 +354,23 @@ export const projects = [
     window: 'Spring 2026',
     scenes: 'netman',
     summary: 'A small NMS for a fleet of Cisco routers: it watches them, backs them up, and undoes changes that break the network.',
-    bullets: [
-      'Async Python SNMP poller behind a custom Prometheus exporter, with Grafana dashboards for CPU, memory and per-interface traffic and errors.',
-      'Flask + MongoDB backup service with a staged lifecycle: beta, golden running, golden and nightly configs.',
-      'Jenkins pipelines: a ping test after every change that promotes or rolls back on its own, and a nightly backup of every router.',
-      'Configuration and provisioning with Netmiko, NAPALM, Ansible, Jinja2 and NETCONF.',
+    notes: [
+      {
+        topic: 'Device monitoring', demo: 'monitoring',
+        body: 'Async Python SNMP poller behind a custom Prometheus exporter, with Grafana dashboards for CPU, memory and per-interface traffic and errors.',
+      },
+      {
+        topic: 'Configuration backups',
+        body: 'Flask + MongoDB backup service with a staged lifecycle: beta, golden running, golden and nightly configs.',
+      },
+      {
+        topic: 'Automatic rollback', demo: 'rollback',
+        body: 'Jenkins pipelines: a ping test after every change that promotes or rolls back on its own, and a nightly backup of every router.',
+      },
+      {
+        topic: 'Provisioning',
+        body: 'Configuration and provisioning with Netmiko, NAPALM, Ansible, Jinja2 and NETCONF.',
+      },
     ],
     stack: ['Python', 'SNMP', 'Prometheus', 'Grafana', 'Flask', 'MongoDB', 'Jenkins', 'Netmiko', 'NAPALM', 'Ansible', 'NETCONF'],
   },
@@ -290,12 +380,27 @@ export const projects = [
     window: '2025 — 2026',
     scenes: 'routing',
     summary: 'How routes get chosen inside a network and between networks, configured by hand on Cisco routers and then failed on purpose.',
-    bullets: [
-      'RIP, EIGRP and single- and multi-area OSPFv2/v3 with redistribution, with failover timed from debug logs.',
-      'An ISP edge: route-maps per relationship (customer, peer, transit) and communities that decide which routes go where.',
-      'Customers attached statically and over eBGP, transit and peering with two upstream ASes, and BGP path selection and filtering.',
-      'VLANs, trunking, STP/RSTP and HSRP; MPLS with RSVP-TE tunnels for traffic engineering.',
-      'Dual-stack IPv4/IPv6 with IPsec tunnels and NAT-PT.',
+    notes: [
+      {
+        topic: 'Route convergence', demo: 'rip',
+        body: 'RIP, EIGRP and single- and multi-area OSPFv2/v3 with redistribution, with failover timed from debug logs.',
+      },
+      {
+        topic: 'ISP policy', demo: 'isp-policy',
+        body: 'An ISP edge: route-maps per relationship (customer, peer, transit) and communities that decide which routes go where.',
+      },
+      {
+        topic: 'Peering and transit',
+        body: 'Customers attached statically and over eBGP, transit and peering with two upstream ASes, and BGP path selection and filtering.',
+      },
+      {
+        topic: 'Traffic engineering', demo: 'te',
+        body: 'VLANs, trunking, STP/RSTP and HSRP; MPLS with RSVP-TE tunnels for traffic engineering.',
+      },
+      {
+        topic: 'Dual-stack networks',
+        body: 'Dual-stack IPv4/IPv6 with IPsec tunnels and NAT-PT.',
+      },
     ],
     stack: ['BGP', 'OSPF', 'RIP', 'EIGRP', 'Route-maps', 'MPLS', 'RSVP-TE', 'IPsec', 'IPv6', 'Cisco IOS'],
   },
@@ -305,10 +410,19 @@ export const projects = [
     window: 'Fall 2025',
     scenes: 'proxy',
     summary: 'Protocol work from the socket up: servers, a caching proxy, a file-transfer protocol and a small distributed file system.',
-    bullets: [
-      'Multithreaded TCP/UDP servers and a custom UDP file-transfer protocol.',
-      'HTTP proxy with pipelining, persistent connections, MD5-keyed caching, prefetching and a URL blocklist.',
-      'Distributed file system with chunking, redundancy and MD5-based placement.',
+    notes: [
+      {
+        topic: 'Socket programming',
+        body: 'Multithreaded TCP/UDP servers and a custom UDP file-transfer protocol.',
+      },
+      {
+        topic: 'Caching proxy', demo: 'cache',
+        body: 'HTTP proxy with pipelining, persistent connections, MD5-keyed caching, prefetching and a URL blocklist.',
+      },
+      {
+        topic: 'Distributed storage',
+        body: 'Distributed file system with chunking, redundancy and MD5-based placement.',
+      },
     ],
     stack: ['C / C++', 'POSIX threads', 'Sockets', 'HTTP', 'PostgreSQL'],
   },

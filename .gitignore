@@ -45,3 +45,7 @@ next-env.d.ts
 # OS
 Thumbs.db
 .standalone-entry
+
+# Nested portfolio development files
+/portfolio/node_modules/
+/portfolio/.next/
