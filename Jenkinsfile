@@ -1,80 +1,65 @@
-// dheerajgajula.com: a push to master is built, tested and live in a few minutes.
+// dheerajgajula.com: built, tested and released by the home Jenkins (https://jenkins.dheerajgajula.com).
 //
-// GitHub webhook → Jenkins (boulderserver) → image tagged with the commit →
-// candidate container smoke-tested on loopback → swapped in on :3010 with
-// rollback → verified through GCP nginx and Cloudflare at the public URL.
-pipeline {
-    // Docker runs on the controller host, which is also the serving host.
-    agent { label 'built-in' }
-    options {
-        disableConcurrentBuilds()
-        skipDefaultCheckout(true)
-        timestamps()
-        timeout(time: 20, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '20'))
-    }
-    triggers {
-        githubPush()
-        // safety net in case a webhook delivery is missed
-        pollSCM('H/15 * * * *')
-    }
-    environment {
-        IMAGE_REPOSITORY = 'portfolio-v3'
-        CONTAINER_NAME   = 'portfolio'
-        HOST_PORT        = '3010'
-        PUBLIC_URL       = 'https://dheerajgajula.com'
-    }
-    stages {
+//   push to master   -> fresh builder container -> image -> candidate test -> our registry -> live on CT 240
+//                       (only the "portfolio" container is swapped, ~2 s, automatic rollback) -> public check -> email
+//   push to a branch -> same build and test -> preview at https://portfolio-<branch>-int.dhcp.win (NetBird only)
+//                       -> email with the link. The live site is not touched; the preview is removed after the merge.
+//
+// Shared steps (ciRun, ciBuilder, ciImage, ciPush, deploySite, rollbackSite, previewSite, prunePreviews):
+// github.com/dheerajgajula02/jenkins-library. Secrets: the vault (ci@vault.home), never this repo.
+@Library('homelab') _
+
+def SITE = 'portfolio'                        // site name in the deploy APIs (CT 240 live, CT 248 previews)
+def REPO = 'portfolio-v3'                     // image name in our registry
+def PUBLIC_URL = 'https://dheerajgajula.com'
+
+properties([
+    disableConcurrentBuilds(),
+    buildDiscarder(logRotator(numToKeepStr: '30')),
+])
+
+ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL) {
+    ciBuilder(cpu: 2, memoryMB: 2048) {
         stage('Checkout') {
-            steps {
-                deleteDir()
-                checkout scm
-                script {
-                    env.REVISION = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
-                    env.IMAGE = "${env.IMAGE_REPOSITORY}:${env.REVISION}"
-                }
-                sh 'git --no-pager log -1 --format="%h %an: %s"'
-            }
+            checkout scm
+            env.REVISION = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+            env.CI_COMMIT_LINE = sh(script: 'git --no-pager log -1 --format="%h %an: %s"', returnStdout: true).trim()
+            echo env.CI_COMMIT_LINE
         }
         stage('Lint CI scripts') {
-            steps {
-                sh 'for f in ci/*.sh; do sh -n "$f"; done'
-            }
+            sh 'for f in ci/*.sh; do sh -n "$f"; done'
         }
         stage('Build image') {
-            steps {
-                sh 'docker build --pull --build-arg "REVISION=$REVISION" -t "$IMAGE" .'
-            }
+            ciImage(repo: REPO, tag: env.REVISION)
         }
         stage('Test candidate') {
-            steps {
-                sh 'sh ci/candidate.sh "$IMAGE" "$REVISION"'
-            }
+            sh 'sh ci/candidate.sh "$IMAGE" "$REVISION"'
         }
-        stage('Deploy') {
-            steps {
-                sh 'sh ci/deploy.sh "$IMAGE" "$REVISION"'
-                sh 'docker tag "$IMAGE" "$IMAGE_REPOSITORY:latest"'
-            }
+        stage('Push image') {
+            ciPush(repo: REPO, tag: env.REVISION)
         }
-        stage('Verify public site') {
-            steps {
-                sh 'sh ci/smoke.sh "$PUBLIC_URL" "$REVISION" 30'
+        if (env.BRANCH_NAME == 'master') {
+            stage('Deploy live') {
+                deploySite(site: SITE, tag: env.REVISION)
             }
-        }
-        stage('Prune old images') {
-            steps {
-                // keep the newest three releases for manual rollback
-                sh '''
-                    docker image ls "$IMAGE_REPOSITORY" --format '{{.Tag}}' \
-                        | grep -E '^[0-9a-f]{40}$' | tail -n +4 \
-                        | while read -r tag; do docker rmi "$IMAGE_REPOSITORY:$tag" >/dev/null 2>&1 || true; done
-                '''
+            stage('Verify public site') {
+                try {
+                    sh "sh ci/smoke.sh '${PUBLIC_URL}' \"\$REVISION\" 30"
+                } catch (e) {
+                    rollbackSite(site: SITE)
+                    env.CI_ROLLED_BACK = 'yes'
+                    throw e
+                }
             }
         }
     }
-    post {
-        success { echo "Live at ${env.PUBLIC_URL} (${env.REVISION})" }
-        failure { echo 'Pipeline failed. If it failed during Deploy, the previous container was restored.' }
+    if (env.BRANCH_NAME == 'master') {
+        stage('Remove merged previews') {
+            prunePreviews(site: SITE, repo: 'dheerajgajula02/portfolio-V3')
+        }
+    } else {
+        stage('Preview') {
+            previewSite(site: SITE, branch: env.BRANCH_NAME, tag: env.REVISION)
+        }
     }
 }

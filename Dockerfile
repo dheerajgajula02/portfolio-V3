@@ -1,6 +1,6 @@
 # dheerajgajula.com: Next.js standalone build, served by node on :3012.
 #
-# Built and deployed by Jenkins (see Jenkinsfile and ci/). By hand:
+# Built and deployed by the home Jenkins (see Jenkinsfile; deploy runs through the deploy API on CT 240). By hand:
 #   docker build --build-arg REVISION=$(git rev-parse HEAD) -t portfolio-v3:dev .
 #   docker run -d --name portfolio-dev --init --read-only --tmpfs /tmp -p 3012:3012 portfolio-v3:dev
 #
@@ -9,6 +9,8 @@
 
 # ── deps: separate stage so a source-only change reuses node_modules ─────────
 FROM node:22-alpine AS deps
+# npm registry: the home package cache when Jenkins builds this (build arg), npmjs.org anywhere else
+ARG NPM_CONFIG_REGISTRY
 WORKDIR /build
 COPY portfolio/package.json portfolio/package-lock.json ./
 RUN npm ci --no-audit --no-fund
