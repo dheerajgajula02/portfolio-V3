@@ -5,7 +5,7 @@
 //   push to a branch -> same build and test -> preview at https://portfolio-<branch>-int.dhcp.win (NetBird only)
 //                       -> email with the link. The live site is not touched; the preview is removed after the merge.
 //
-// Shared steps (ciRun, ciBuilder, ciImage, ciPush, deploySite, rollbackSite, previewSite, prunePreviews):
+// Shared steps (ciRun, ciBuilder, ciImage, ciPush, deploySite, siteCheck, rollbackSite, previewSite, prunePreviews):
 // github.com/dheerajgajula02/jenkins-library. Secrets: the vault (ci@vault.home), never this repo.
 @Library('homelab') _
 
@@ -19,7 +19,8 @@ properties([
 ])
 
 ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL) {
-    ciBuilder(cpu: 4, memoryMB: 4096) {         // Next.js build needs ~2 GB; 4 cores roughly halve the build time
+    // 1) throwaway builder: build, test, push. It is deleted before anything touches the live site.
+    ciBuilder(cpu: 4, memoryMB: 4096) {         // Next.js build needs ~3 GB; 4 cores roughly halve the build time
         stage('Checkout') {
             checkout scm
             env.REVISION = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
@@ -38,22 +39,22 @@ ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL) {
         stage('Push image') {
             ciPush(repo: REPO, tag: env.REVISION)
         }
-        if (env.BRANCH_NAME == 'master') {
-            stage('Deploy live') {
-                deploySite(site: SITE, tag: env.REVISION)
-            }
-            stage('Verify public site') {
-                try {
-                    sh "sh ci/smoke.sh '${PUBLIC_URL}' \"\$REVISION\" 30"
-                } catch (e) {
-                    rollbackSite(site: SITE)
-                    env.CI_ROLLED_BACK = 'yes'
-                    throw e
-                }
+    }
+    // 2) release, from Jenkins itself (deploy tokens never reach the builder)
+    if (env.BRANCH_NAME == 'master') {
+        stage('Deploy live') {
+            deploySite(site: SITE, tag: env.REVISION)
+        }
+        stage('Verify public site') {
+            try {
+                siteCheck(url: PUBLIC_URL, revision: env.REVISION, text: 'Dheeraj Gajula',
+                          paths: ['/dheeraj_gajula_resume.pdf'], cssAsset: true, attempts: 30)
+            } catch (e) {
+                rollbackSite(site: SITE)
+                env.CI_ROLLED_BACK = 'yes'
+                throw e
             }
         }
-    }
-    if (env.BRANCH_NAME == 'master') {
         stage('Remove merged previews') {
             prunePreviews(site: SITE, repo: 'dheerajgajula02/portfolio-V3')
         }

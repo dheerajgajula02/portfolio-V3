@@ -12,14 +12,14 @@
 git push
   └─ GitHub webhook (signed) → https://jenkins.dheerajgajula.com/github-webhook/
        └─ Jenkins (pve-main CT 243), multibranch job "portfolio", this repo's Jenkinsfile
-            fresh builder container (clone of CT 9000, 4 cores / 4 GB, deleted after the build)
+            fresh builder container (clone of CT 9000, 4 cores / 4 GB) for steps 1-5, deleted before step 6
             1. Checkout          commit SHA becomes the image tag
             2. Lint CI scripts   sh -n ci/*.sh
             3. Build image       docker buildx (npm via the home cache, build cache in our registry)
             4. Test candidate    ci/candidate.sh: run on a random loopback port, read-only, smoke test
             5. Push image        registry-int.dhcp.win/portfolio-v3:<sha>
             master:  6. Deploy live      deploy API on CT 240 swaps ONLY the "portfolio" container (~2 s), rolls back if unhealthy
-                     7. Verify public    ci/smoke.sh against https://dheerajgajula.com, expects the new SHA (rollback if not)
+                     7. Verify public    siteCheck (same checks as ci/smoke.sh) against https://dheerajgajula.com, expects the new SHA (rollback if not)
                      8. Remove previews  of branches already merged into master
             branch:  6. Preview          deploy API on CT 248 → https://portfolio-<branch>-int.dhcp.win
        └─ email for every deploy, preview and failure (with a build report: stage times, CPU/RAM/disk of the builder)
