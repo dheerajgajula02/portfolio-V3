@@ -19,7 +19,7 @@ properties([
 ])
 
 ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL) {
-    ciBuilder(cpu: 2, memoryMB: 2048) {
+    ciBuilder(cpu: 4, memoryMB: 4096) {         // Next.js build needs ~2 GB; 4 cores roughly halve the build time
         stage('Checkout') {
             checkout scm
             env.REVISION = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()

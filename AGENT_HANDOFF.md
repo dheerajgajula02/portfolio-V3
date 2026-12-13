@@ -12,7 +12,7 @@
 git push
   └─ GitHub webhook (signed) → https://jenkins.dheerajgajula.com/github-webhook/
        └─ Jenkins (pve-main CT 243), multibranch job "portfolio", this repo's Jenkinsfile
-            fresh builder container (clone of CT 9000, 2 cores / 2 GB, deleted after the build)
+            fresh builder container (clone of CT 9000, 4 cores / 4 GB, deleted after the build)
             1. Checkout          commit SHA becomes the image tag
             2. Lint CI scripts   sh -n ci/*.sh
             3. Build image       docker buildx (npm via the home cache, build cache in our registry)
