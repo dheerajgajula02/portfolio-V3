@@ -22,10 +22,7 @@ ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL) {
     // 1) throwaway builder: build, test, push. It is deleted before anything touches the live site.
     ciBuilder(cpu: 4, memoryMB: 4096) {         // Next.js build needs ~3 GB; 4 cores roughly halve the build time
         stage('Checkout') {
-            checkout scm
-            env.REVISION = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
-            env.CI_COMMIT_LINE = sh(script: 'git --no-pager log -1 --format="%h %an: %s"', returnStdout: true).trim()
-            echo env.CI_COMMIT_LINE
+            ciCheckout()                        // sets env.REVISION (+ commit details for the email)
         }
         stage('Lint CI scripts') {
             sh 'for f in ci/*.sh; do sh -n "$f"; done'
