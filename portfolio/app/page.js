@@ -1,17 +1,15 @@
-import Fabric from './components/Fabric';
+import { Experience, Lab } from './components/Showcase';
 import Loop from './components/Loop';
-import Replay from './components/Replay';
-import * as scenes from './data/scenes';
-import Hop from './components/Hop';
+import Navigation from './components/Navigation';
+import Skyline from './components/Skyline';
 import {
-  profile, numbers, work, projects, earlier, roles, recognition, toolbox, education,
+  profile, earlier, roles, recognition, toolbox, education,
 } from './data/profile';
 
-function Section({ id, n, label, title, intro, children }) {
+function Section({ id, title, intro, children }) {
   return (
     <section id={id} className="section" aria-labelledby={`${id}-title`}>
       <header className="section-head">
-        <p className="kicker"><span className="kicker-n">{n}</span>{label}</p>
         <h2 id={`${id}-title`} className="section-title">{title}</h2>
         {intro && <p className="section-intro">{intro}</p>}
       </header>
@@ -20,200 +18,140 @@ function Section({ id, n, label, title, intro, children }) {
   );
 }
 
-function Chips({ items, label = 'Tools' }) {
-  return (
-    <ul className="chips" aria-label={label}>
-      {items.map((t) => <li key={t}>{t}</li>)}
-    </ul>
-  );
-}
-
 export default function Page() {
   return (
     <>
-      <header className="topbar">
-        <div className="wrap topbar-inner">
-          <a href="#top" className="mark" aria-label="Dheeraj Gajula, back to top">
-            <svg viewBox="0 0 20 20" aria-hidden="true" className="mark-icon">
-              <circle cx="4" cy="4" r="2.5" /><circle cx="16" cy="4" r="2.5" />
-              <circle cx="10" cy="16" r="2.5" />
-              <path d="M4 4L10 16M16 4L10 16M4 4H16" />
-            </svg>
-            dheeraj gajula
-          </a>
-          <nav aria-label="Sections">
-            <a href="#loop">How I work</a>
-            <a href="#work">Experience</a>
-            <a href="#projects">Projects</a>
-            <a href="#contact">Contact</a>
-          </nav>
-          <a className="btn btn-small" href={profile.links.resume} target="_blank" rel="noopener">Résumé</a>
-        </div>
-      </header>
-
+      <Navigation />
       <main id="main">
         <section id="top" className="hero" aria-labelledby="hero-title">
-          <div className="wrap hero-grid">
+          <Skyline />
+          <div className="wrap hero-content">
             <div className="hero-copy">
-              <p className="kicker"><span className="pill pill-up"><span className="pill-dot" />Open to network & infra roles</span></p>
-              <h1 id="hero-title" className="hero-title">
-                I build networks that <span className="hl-traffic">automate themselves</span> and
-                agents that <span className="hl-agent">debug them</span>.
-              </h1>
+              <p className="availability">Open to network &amp; infrastructure roles</p>
+              <h1 id="hero-title">{profile.name}</h1>
+              <p className="profession">Network &amp; Infrastructure Engineer</p>
               <p className="hero-lede">
-                Dheeraj Gajula, network engineer. Production Engineer intern on Meta’s network team,
-                Software Engineer at Versa Networks before that, and finishing an M.S. in Network
-                Engineering at CU Boulder.
+                I build networks that automate themselves and agents that debug them.
+                Previously at Meta and Versa Networks. Now pursuing my M.S. in Network Engineering at CU Boulder.
               </p>
               <div className="hero-actions">
-                <a className="btn" href={`mailto:${profile.email}`}>Get in touch</a>
-                <a className="btn btn-ghost" href="#loop">How I work</a>
+                <a className="btn" href="#projects">View projects
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
+                </a>
+                <a className="social" aria-label="GitHub" title="GitHub" href={profile.links.github} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                    <path d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.9 1.2 1.9 1.2 3.2 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/>
+                  </svg>
+                </a>
+                <a className="social" aria-label="LinkedIn" title="LinkedIn" href={profile.links.linkedin} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                    <path fillRule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm1.5 8.5v10h3.2v-10ZM6.1 4.4a1.86 1.86 0 1 0 0 3.72 1.86 1.86 0 1 0 0-3.72Zm4 5.1v10h3.2v-5c0-2.9 3.4-3.1 3.4 0v5h3.2v-5.8c0-5.1-4.8-5.4-6.7-2.9V9.5Z"/>
+                  </svg>
+                </a>
+                <a className="social" aria-label="Email Dheeraj" title="Email" href={`mailto:${profile.email}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="mail">
+                    <rect x="1.5" y="4" width="21" height="16" rx="3" /><path d="m2 6 10 7 10-7" />
+                  </svg>
+                </a>
               </div>
             </div>
-            <Fabric />
-          </div>
-
-          <div className="wrap">
-            <dl className="numbers">
-              {numbers.map((m) => (
-                <div key={m.label} className="number">
-                  <dt>{m.label}<span>{m.where}</span></dt>
-                  <dd>{m.value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
 
         <div className="wrap">
-          <Hop id="deliver" n={1} of={5} />
-          <Section
-            id="loop"
-            n="01"
-            label="How I work"
-            title="The loop: design, automate, observe, diagnose."
-            intro="Most of what I build sits somewhere on this loop. A network gets designed, turned into code, tested, deployed and measured, and when something breaks, agents help work out why. Pick a stage to see what that work looks like."
-          >
+          <Section id="work" title="Experience" intro="Choose a role to see the systems I worked on and follow a request, an incident or a billing run.">
+            <Experience />
+          </Section>
+        </div>
+
+        <div className="lab-floor">
+          <div className="wrap">
+            <Section id="projects" title="Network lab" intro="Select a project in the rack, then pick a scenario. Pause on any event to inspect the paths.">
+              <Lab />
+            </Section>
+          </div>
+        </div>
+
+        <div className="wrap">
+          <Section id="loop" title="How I work" intro="A change starts with a design. Follow it through testing and deployment to see how I catch problems in production.">
             <Loop />
           </Section>
 
-          <Hop id="evidence" n={2} of={5} />
-          <Section id="work" n="02" label="Experience" title="Where I’ve shipped.">
-            <ol className="work">
-              {work.map((w) => (
-                <li key={w.title + w.org} className="role">
-                  <div className="role-meta">
-                    <p className="role-window">{w.window}</p>
-                    <p className="role-place">{w.place} · {w.kind}</p>
-                  </div>
-                  <div className="role-body">
-                    <h3 className="role-title">
-                      {w.org}<span className="vh">, </span>
-                      <span className="role-job">{w.title}</span>
-                    </h3>
-                    <p className="role-lead">{w.lead}</p>
-                    <ul className="bullets">
-                      {w.bullets.map((b) => <li key={b}>{b}</li>)}
-                    </ul>
-                    <Chips items={w.stack} label="Stack" />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Section>
-
-          <Hop id="hard" n={3} of={5} />
-          <Section id="projects" n="03" label="Projects" title="Labs I built, then broke on purpose.">
-            <div className="projects">
-              {projects.map((p) => (
-                <article key={p.name} className="proj">
-                  <div className="proj-text">
-                    <p className="project-window">{p.window} · {p.course}</p>
-                    <h3 className="project-name">{p.name}</h3>
-                    <p className="project-summary">{p.summary}</p>
-                    <ul className="bullets bullets-tight">
-                      {p.bullets.map((b) => <li key={b}>{b}</li>)}
-                    </ul>
-                    <Chips items={p.stack} />
-                    {p.repository && (
-                      <p className="project-repo">
-                        <a href={p.repository}>GitHub repository</a>
-                      </p>
-                    )}
-                  </div>
-                  <div className="proj-viz">
-                    <Replay scenes={scenes[`${p.scenes}Scenes`]} label={p.name} />
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className="before" id="before">
-              <div className="before-head">
-                <h3 className="sub-title">Before networking</h3>
-                <p className="muted">
-                  I started in machine learning: research internships, a published paper, a national
-                  hackathon win. That’s why building agents came naturally later.
-                </p>
+          <Section id="toolbox" title="Skills & education">
+            <div className="background">
+              <div>
+                <h3 className="sub-title">Engineering toolkit</h3>
+                <dl className="toolbox">
+                  {toolbox.map(g => (
+                    <div key={g.group}>
+                      <dt>{g.group}</dt>
+                      <dd>{g.items.join(' · ')}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-              <ul className="ledger">
-                {earlier.map((e) => (
-                  <li key={e.name}>
-                    <span className="ledger-year">{e.year}</span>
-                    <span><strong>{e.name}</strong> {e.note}</span>
-                  </li>
-                ))}
-                {roles.map((r) => (
-                  <li key={r.org}>
-                    <span className="ledger-year">{r.year}</span>
-                    <span><strong>{r.org}</strong> <span className="muted">{r.title}.</span> {r.note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Section>
-
-          <Hop id="learn" n={4} of={5} />
-          <Section id="toolbox" n="04" label="Toolbox & training" title="What I reach for.">
-            <div className="split">
-              <dl className="toolbox">
-                {toolbox.map((g) => (
-                  <div key={g.group} className="tool-row">
-                    <dt>{g.group}</dt>
-                    <dd><Chips items={g.items} label={g.group} /></dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="side">
-                {education.map((e) => (
-                  <div key={e.school} className="edu">
-                    <p className="kicker">{e.window} · GPA {e.gpa}</p>
-                    <h3 className="edu-degree">{e.degree}</h3>
-                    <p className="edu-school">{e.school}</p>
-                    <p className="edu-courses">{e.courses}</p>
-                  </div>
-                ))}
-                <ul className="recognition" aria-label="Recognition">
-                  {recognition.map((r) => (
+              <div>
+                <h3 className="sub-title">Education</h3>
+                <ol className="schools">
+                  {education.map(e => (
+                    <li key={e.school}>
+                      <p className="location">{e.window} · GPA {e.gpa}</p>
+                      <h4>{e.degree}</h4>
+                      <p>{e.school}</p>
+                      <p className="courses">{e.courses}</p>
+                    </li>
+                  ))}
+                </ol>
+                <h3 className="sub-title">Recognition</h3>
+                <ul className="recognition">
+                  {recognition.map(r => (
                     <li key={r.of}>
-                      <span className="rec-what">{r.what}</span>
-                      <span className="rec-of">{r.of}</span>
-                      <span className="rec-year">{r.year}</span>
+                      <span>{r.year}</span>
+                      <div><strong>{r.what}</strong> · {r.of}</div>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
+            {/* Keep earlier ML work collapsed and static. Reserve walkthroughs for networking,
+                infrastructure, and the Meta hackathon's Network RL Environment. */}
+            <details className="archive" id="before">
+              <summary>
+                <span className="archive-art" aria-hidden="true" />
+                <span className="archive-label">
+                  Before networking
+                  <small>Machine learning &amp; research · 2022–24</small>
+                </span>
+                <span className="archive-count">{earlier.length} projects · {roles.length} roles</span>
+                <svg className="drawer-toggle" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" />
+                </svg>
+              </summary>
+              <div className="background">
+                <div>
+                  <h3 className="sub-title">Earlier projects</h3>
+                  {earlier.map(e => (
+                    <p key={e.name}><strong>{e.name} · {e.year}</strong>{e.note}</p>
+                  ))}
+                </div>
+                <div>
+                  <h3 className="sub-title">Research &amp; internships</h3>
+                  {roles.map(r => (
+                    <p key={r.org}><strong>{r.org} · {r.year}</strong>{r.title}. {r.note}</p>
+                  ))}
+                </div>
+              </div>
+            </details>
           </Section>
-          <Hop id="curious" n={5} of={5} />
         </div>
 
         <section id="contact" className="contact" aria-labelledby="contact-title">
           <div className="wrap">
-            <p className="kicker"><span className="kicker-n">05</span>Contact</p>
+            <p className="availability">Open to network &amp; infrastructure roles</p>
             <h2 id="contact-title" className="contact-title">
-              Working on networks, infrastructure or agents for ops? Let’s talk.
+              Let’s talk networks.
             </h2>
+            <p className="contact-copy">I’m interested in datacenter infrastructure, automation and agents for network operations.</p>
             <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
             <ul className="contact-links">
               <li><a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>
@@ -228,6 +166,7 @@ export default function Page() {
         <div className="wrap footer-inner">
           <p>© {new Date().getFullYear()} Dheeraj Gajula</p>
           <p>{profile.status}</p>
+          <a href="#top">Back to top ↑</a>
         </div>
       </footer>
     </>
