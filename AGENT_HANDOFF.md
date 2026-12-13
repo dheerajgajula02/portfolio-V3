@@ -11,7 +11,7 @@
 ```
 git push
   └─ GitHub webhook (signed) → https://jenkins.dheerajgajula.com/github-webhook/
-       └─ Jenkins (pve-main CT 243), multibranch job "portfolio", this repo's Jenkinsfile
+       └─ Jenkins (pve-main CT 243), job Websites » dheerajgajula.com (websites/portfolio), this repo's Jenkinsfile
             fresh builder container (clone of CT 9000, 4 cores / 4 GB) for steps 1-5, deleted before step 6
             1. Checkout          commit SHA becomes the image tag
             2. Lint CI scripts   sh -n ci/*.sh
@@ -43,7 +43,7 @@ Keep the host port at 3010 unless the GCP nginx block is changed too.
 
 ## Rolling back by hand
 
-- Jenkins: run the build of an older commit again, or revert the commit and push; the pipeline redeploys it.
+- Jenkins: Websites » dheerajgajula.com: roll back (one click = previous release; again = forward), or revert the commit and push.
 - Deploy API (from Jenkins only): `rollbackSite(site: 'portfolio')` goes back to the previous release;
   CT 240 keeps the last three releases locally and the registry keeps all of them.
 
