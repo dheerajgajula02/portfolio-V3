@@ -1,0 +1,32 @@
+# AI tests for dheerajgajula.com. One file = one suite, written in plain English: an AI opens the website in a fresh
+# browser, does the steps like a visitor, and a judge model checks every "expect" line.
+# Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
+suite: Home page
+about: The one-page site loads and says who it is about.
+order: 10
+
+tests:
+- name: Shows who the site is about
+  steps:
+  - Look at the top of the page
+  expect:
+  - The page shows the name "Dheeraj Gajula"
+  - The page says "Network & Infrastructure Engineer"
+  - There is a menu or links for Experience, Projects and Contact
+  - The page is not an error page and nothing looks broken
+
+- name: Menu jumps to the right sections
+  steps:
+  - Click "Projects" in the menu
+  - Then click "Contact" in the menu
+  expect:
+  - After clicking Projects, project entries are shown on screen
+  - After clicking Contact, the contact part is shown with LinkedIn and GitHub links
+
+- name: Experience roles can be switched
+  steps:
+  - Find the Experience section
+  - Choose the "Versa Networks" Software Engineer role
+  expect:
+  - The details shown change to the Versa Networks role
+  - The Meta role details are no longer the ones shown
