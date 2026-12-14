@@ -2,14 +2,25 @@
 # browser, does the steps like a visitor, and a judge model checks every "expect" line.
 # Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
 suite: Links
-about: The résumé and the outside links work.
+about: The résumé and the contact links work.
 order: 20
 
 tests:
 - name: Résumé opens
   steps:
-  - Click the "Résumé" link
+  - Find the "Résumé" link at the top of the page
+  - Open it. It opens in a new tab you cannot see, so open the link's address directly
   expect:
-  - A PDF résumé opens or starts downloading (the address ends in .pdf)
+  - The link's address ends in .pdf
+  - A PDF résumé of Dheeraj Gajula is shown
   must_pass: false
   max_actions: 10
+
+- name: Contact links are right
+  steps:
+  - Click "Contact" in the menu
+  - Look at the contact links (do not follow them off the site)
+  expect:
+  - A LinkedIn link points to linkedin.com/in/dheerajgajula
+  - A GitHub link points to github.com/dheerajgajula02
+  - There is an email link (mailto:)

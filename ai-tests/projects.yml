@@ -1,0 +1,24 @@
+# AI tests for dheerajgajula.com. One file = one suite, written in plain English: an AI opens the website in a fresh
+# browser, does the steps like a visitor, and a judge model checks every "expect" line.
+# Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
+suite: Projects and how I work
+about: The interactive sections answer to clicks.
+order: 15
+
+tests:
+- name: Lab project can be picked
+  steps:
+  - Click "Projects" in the menu
+  - In the Network lab rack, choose "Network RL Environment"
+  expect:
+  - The project details now show "Network RL Environment"
+  - The details mention fault scenarios
+
+- name: How I work stages switch
+  steps:
+  - Go to the "How I work" section
+  - Choose the "Deploy" stage
+  expect:
+  - The details shown change to the Deploy stage
+  - The Design stage details are no longer the ones shown
+  must_pass: false
