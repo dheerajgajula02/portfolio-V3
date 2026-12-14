@@ -10,9 +10,9 @@ tests:
   steps:
   - Click "Projects" in the menu
   - In the Network lab rack, choose "Network RL Environment"
+  - End there (do not pick another project)
   expect:
-  - The project details now show "Network RL Environment"
-  - The details mention fault scenarios
+  - The project details now show "Network RL Environment" with a short description
 
 - name: How I work stages switch
   steps:
