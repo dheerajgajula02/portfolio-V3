@@ -1,6 +1,7 @@
 # AI tests for dheerajgajula.com. One file = one suite, written in plain English: an AI opens the website in a fresh
 # browser, does the steps like a visitor, and a judge model checks every "expect" line.
 # Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
+# on_live_site: false = the test changes data (sign-up, posts), so it only runs on previews, never on the real site.
 suite: Links
 about: The résumé and the outside links work.
 order: 20
@@ -13,3 +14,13 @@ tests:
   - A PDF résumé opens or starts downloading (the address ends in .pdf)
   must_pass: false
   max_actions: 10
+
+- name: LinkedIn and GitHub links work
+  steps:
+  - Find the Contact part of the page
+  - Look at the LinkedIn and GitHub links
+  expect:
+  - There is a LinkedIn link that points to linkedin.com
+  - There is a GitHub link that points to github.com
+  must_pass: false
+  max_actions: 12
