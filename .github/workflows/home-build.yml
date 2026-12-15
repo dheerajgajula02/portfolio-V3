@@ -3,7 +3,6 @@
 # this run instead of starting its own builder, and our registry fetches the image from ghcr.io. Staging, AI tests,
 # going live and rollback still run at home (see Jenkinsfile). Free: this repository is public.
 # Runs only on pushes to this repository (never for forks' pull requests); it has no home secrets.
-# Test of the GitHub path: Jenkins build 2 of this branch used this run (no home builder).
 name: home-build
 on:
   push:
