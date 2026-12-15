@@ -1,0 +1,16 @@
+# AI tests for dheerajgajula.com. One file = one suite, written in plain English.
+# hunt: = a bug hunt: the AI looks around and checks these rules. Finding nothing passes. A bug only counts when the
+# judge agrees and a second AI repeats it from a fresh page; then the test fails (red).
+suite: Bug hunt
+about: The AI looks around and checks that links and dates make sense.
+order: 40
+
+tests:
+- name: Links and dates make sense
+  steps:
+  - Follow the links in the menu, on the project cards and in the footer, coming back after each one
+  - Read the dates of jobs, studies and projects
+  hunt:
+  - Every link must open a real page or jump to the right section (no error page, no "not found", no link that does nothing); links to other websites only need to open (a sign-in page there is fine)
+  - No job, study or project may end before it starts, and none may start in the future
+  - A stated length (for example "3 years of experience") must agree with the dates shown
