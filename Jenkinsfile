@@ -7,10 +7,13 @@
 //   push to a branch -> same build and test -> preview at https://portfolio-<branch>-int.dhcp.win (NetBird only)
 //                       -> AI tests on the preview -> email with the link. The live site is not touched; the preview is
 //                       removed after the merge.
+// WHERE it is built = the Command Center, tab "Builds": Jenkins (a throwaway builder at home) or GitHub Actions
+// (.github/workflows/home-build.yml builds + tests the image on GitHub; Jenkins waits for it; Jenkins builds it here if
+// GitHub can't). Everything after the build (staging, AI tests, live) always runs here.
 // AI tests = the plain-English files in ai-tests/ (edit them here or on the Command Center). What a red / yellow result
 // does (stop, warn, nothing) is the switch for this site on the Command Center; Normal if it can't be reached.
 //
-// Shared steps (ciRun, ciBuilder, ciImage, ciPush, deploySite, siteCheck, rollbackSite, previewSite, prunePreviews, aiTest):
+// Shared steps (ciRun, ciBuild, ciBuilder, ciImage, ciPush, deploySite, siteCheck, rollbackSite, previewSite, prunePreviews, aiTest):
 // github.com/dheerajgajula02/jenkins-library. Secrets: the vault (ci@vault.home), never this repo.
 @Library('homelab') _
 
@@ -24,8 +27,10 @@ properties([
 ])
 
 ciRun(site: SITE, siteName: 'dheerajgajula.com', publicUrl: PUBLIC_URL, timeoutMinutes: 90) {
-    // 1) throwaway builder: build, test, push. It is deleted before anything touches the live site.
-    ciBuilder(cpu: 4, memoryMB: 4096) {         // Next.js build needs ~3 GB; 4 cores roughly halve the build time
+    // 1) build, test, push: on GitHub Actions or on a throwaway builder here (Command Center, tab Builds). The builder is
+    //    deleted before anything touches the live site. The steps below are the home builder's.
+    ciBuild(site: SITE, repo: REPO, github: 'dheerajgajula02/portfolio-V3',
+            cpu: 4, memoryMB: 4096) {           // Next.js build needs ~3 GB; 4 cores roughly halve the build time
         stage('Checkout') {
             ciCheckout()                        // sets env.REVISION (+ commit details for the email)
         }
