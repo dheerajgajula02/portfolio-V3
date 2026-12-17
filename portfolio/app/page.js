@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { collections } from './data/collections';
 import { Experience, Lab } from './components/Showcase';
 import Loop from './components/Loop';
 import Navigation from './components/Navigation';
@@ -5,6 +7,54 @@ import Skyline from './components/Skyline';
 import {
   profile, earlier, roles, recognition, toolbox, education,
 } from './data/profile';
+
+const useCollectionGrid = collections.length > 2;
+
+function CollectionIcon({ icon }) {
+  return (
+    <svg className="collection-icon" viewBox="0 0 36 30" aria-hidden="true">
+      {icon === 'multipath' ? (
+        <>
+          <path d="M5 15 17 4h2l12 11-12 11h-2L5 15h26" />
+          <path className="stations" d="M1 11h8v8H1zM27 11h8v8h-8zM15 1h6v6h-6zM15 12h6v6h-6zM15 23h6v6h-6z" />
+        </>
+      ) : icon === 'fabric' ? (
+        <>
+          <path d="M9 6 4 24 27 6 18 24 9 6 32 24 27 6" />
+          <path className="stations" d="M3 3h12v6H3zM21 3h12v6H21zM0 21h8v6H0zM14 21h8v6h-8zM28 21h8v6h-8z" />
+        </>
+      ) : (
+        <path d="M2 4h12l4 4h16v19H2zM2 12h32" />
+      )}
+    </svg>
+  );
+}
+
+function CollectionLink({ item }) {
+  return (
+    <Link className="collection-link" data-icon={item.icon} href={item.href}>
+      <CollectionIcon icon={item.icon} />
+      <span>
+        <span className="collection-title">
+          <span>{item.title}</span>
+          <svg viewBox="0 0 18 14" aria-hidden="true" shapeRendering="crispEdges">
+            <path d="M8 0h2v2H8zM10 2h2v2h-2zM12 4h2v2h-2zM0 6h16v2H0zM12 8h2v2h-2zM10 10h2v2h-2zM8 12h2v2H8z" />
+          </svg>
+        </span>
+        <small>{item.summary}</small>
+      </span>
+    </Link>
+  );
+}
+
+function NetworkingLinks() {
+  return (
+    <nav className={useCollectionGrid ? 'collection-grid' : 'hero-networks'} aria-labelledby="learning-title">
+      <h2 id="learning-title">Explore what I learned</h2>
+      {collections.map(item => <CollectionLink key={item.href} item={item} />)}
+    </nav>
+  );
+}
 
 function Section({ id, title, intro, children }) {
   return (
@@ -27,13 +77,14 @@ export default function Page() {
           <Skyline />
           <div className="wrap hero-content">
             <div className="hero-copy">
-              <p className="availability">Open to network &amp; infrastructure roles</p>
+              <p className="availability">Open to AI networking &amp; infrastructure roles</p>
               <h1 id="hero-title">{profile.name}</h1>
               <p className="profession">Network &amp; Infrastructure Engineer</p>
               <p className="hero-lede">
                 I build networks that automate themselves and agents that debug them.
                 Previously at Meta and Versa Networks. Now pursuing my M.S. in Network Engineering at CU Boulder.
               </p>
+              {!useCollectionGrid && <NetworkingLinks />}
               <div className="hero-actions">
                 <a className="btn" href="#projects">View projects
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
@@ -59,6 +110,7 @@ export default function Page() {
         </section>
 
         <div className="wrap">
+          {useCollectionGrid && <NetworkingLinks />}
           <Section id="work" title="Experience" intro="Choose a role to see the systems I worked on and follow a request, an incident or a billing run.">
             <Experience />
           </Section>
@@ -147,11 +199,11 @@ export default function Page() {
 
         <section id="contact" className="contact" aria-labelledby="contact-title">
           <div className="wrap">
-            <p className="availability">Open to network &amp; infrastructure roles</p>
+            <p className="availability">Open to AI networking &amp; infrastructure roles</p>
             <h2 id="contact-title" className="contact-title">
               Let’s talk networks.
             </h2>
-            <p className="contact-copy">I’m interested in datacenter infrastructure, automation and agents for network operations.</p>
+            <p className="contact-copy">I’m interested in GPU fabrics, datacenter infrastructure, automation and agents for network operations.</p>
             <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
             <ul className="contact-links">
               <li><a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>
