@@ -1,0 +1,406 @@
+/* The portfolio supplies the palette, typography and base replay styles. */
+.networking {
+  --side: clamp(284px, 19vw, 324px);
+  --measure: 900px;
+}
+.network-links {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px;
+  margin: 0 0 32px; max-width: 1480px; color: var(--ink-2); font-size: 14px;
+}
+.network-links a { text-decoration: none; }
+.network-links a:first-child { margin-right: auto; }
+.network-links a:last-child { color: var(--sun); font-weight: 600; }
+.network-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 480px) {
+  .network-links { gap: 10px; margin-bottom: 22px; font-size: 13px; }
+}
+
+/* Extra node kinds and replay decorations. */
+.networking .rp-node[data-kind='server'] rect, .networking .rp-node[data-kind='client'] rect { stroke: var(--rule-strong); }
+.networking .rp-node[data-kind='storage'] rect { stroke: var(--agent); stroke-width: 1.6; }
+.networking .rp-node[data-kind='lb'] rect { stroke: var(--sun); }
+.networking .rp-node[data-state='hidden'] { opacity: 0; }
+.networking .rp-node[data-state='ghost'] { opacity: .35; }
+.networking .rp-link[data-state='hidden'] { opacity: 0; }
+.networking .rp-link[data-kind='peer'] { stroke: color-mix(in srgb, var(--traffic) 55%, var(--rule-strong)); stroke-width: 3; }
+.networking .rp-link-label { font: 10px var(--font-mono); fill: var(--ink-3); }
+.networking .rp-group rect { fill: #0f1f3a66; stroke: var(--rule-strong); stroke-dasharray: 4 4; }
+.networking .rp-group[data-tone='traffic'] rect { stroke: color-mix(in srgb, var(--traffic) 45%, transparent); }
+.networking .rp-group[data-tone='agent'] rect { stroke: color-mix(in srgb, var(--agent) 45%, transparent); }
+.networking .rp-group text { font: 10px var(--font-mono); fill: var(--ink-3); }
+.networking .rp-badge rect { fill: var(--sunk); stroke: var(--rule-strong); }
+.networking .rp-badge text, .networking .rp-mark text { font: 500 10px var(--font-mono); fill: var(--ink-2); }
+.networking .rp-badge[data-tone='up'] rect, .networking .rp-mark[data-tone='up'] rect { fill: var(--up-soft); stroke: var(--up); }
+.networking .rp-badge[data-tone='up'] text, .networking .rp-mark[data-tone='up'] text { fill: var(--up); }
+.networking .rp-badge[data-tone='down'] rect, .networking .rp-mark[data-tone='down'] rect { fill: var(--down-soft); stroke: var(--down); }
+.networking .rp-badge[data-tone='down'] text, .networking .rp-mark[data-tone='down'] text { fill: var(--down); }
+.networking .rp-mark rect { fill: var(--surface); stroke: var(--traffic); }
+.networking .rp-mark[data-tone='warn'] rect { fill: var(--warn-soft); stroke: var(--warn); }
+.networking .rp-mark[data-tone='warn'] text { fill: var(--warn); }
+.networking .pill-traffic { background: var(--traffic-soft); color: var(--traffic); }
+
+/* Queue view (QoS). */
+.networking .qv text { font-family: var(--font-mono); }
+.networking .qv-wire { fill: none; stroke: var(--rule-strong); stroke-width: 1.5; }
+.networking .qv-box rect { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.4; }
+.networking .qv-box text { font-size: 11px; fill: var(--ink); }
+.networking .qv-bar { fill: #08122599; stroke: var(--rule-strong); }
+.networking .qv-cell { fill: #16263f; }
+.networking .qv-cell-up { fill: var(--up); }
+.networking .qv-cell-traffic { fill: var(--traffic); }
+.networking .qv-cell-warn { fill: var(--warn); }
+.networking .qv-label { font-size: 11px; fill: var(--ink); }
+.networking .qv-note { font-size: 10px; fill: var(--ink-3); }
+.networking .qv-title { font-size: 12px; fill: var(--ink-2); }
+.networking .qv-th line { stroke: var(--down); stroke-dasharray: 3 3; }
+.networking .qv-th text { font-size: 9px; fill: var(--down); }
+.networking .qv-drop { font-size: 10px; fill: var(--down); }
+
+/* ══ Coursework layout ══════════════════════════════════════════════════
+   A rack of concepts on the left, one concept at a time on the right.
+   The rack is the one bold element; everything else stays quiet. */
+.networking .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 46px; padding: 0 20px; border-radius: 9px; background: var(--sun); color: var(--bg);
+  font-weight: 600; font-size: 15px; text-decoration: none;
+}
+.networking .mark { display: block; }
+.networking .mark svg { display: block; width: 44px; }
+
+.networking .shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
+.networking .shell-main { min-width: 0; padding: clamp(20px, 2.2vw, 36px) clamp(22px, 4vw, 72px) 96px; container: main / inline-size; }
+.networking .page { max-width: var(--measure); }
+.networking .page-wide { max-width: 1480px; }
+
+/* Sidebar: the rack */
+.networking .side {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 14px;
+  border-right: 1px solid var(--rule);
+  background-color: #060e1d;
+  background-image: radial-gradient(#20304b80 .9px, transparent 1px); background-size: 21px 21px;
+  scrollbar-width: thin; scrollbar-color: #2a3c58 transparent;
+}
+.networking .side-head { display: flex; align-items: center; gap: 12px; }
+.networking .side-head .mark svg { width: 38px; }
+.networking .side-course { display: grid; gap: 1px; text-decoration: none; line-height: 1.25; }
+.networking .side-course strong { font: 600 16.5px var(--font-display); letter-spacing: -.02em; }
+.networking .side-course span { font-size: 12.5px; color: var(--ink-3); }
+.networking .side-course:hover strong { color: var(--sun); }
+.networking .side-toggle { display: none; }
+.networking .side-rack { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+.networking .side-flow {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid var(--rule); background: #0b172acc;
+  font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: none;
+}
+.networking .side-flow svg { width: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.networking .side-flow:hover { color: var(--ink); border-color: var(--rule-strong); }
+.networking .side-flow[aria-current=page] { color: #ffcca6; border-color: #faac76; background: linear-gradient(110deg, #402b27, #211e26); box-shadow: inset 3px 0 var(--sun); }
+
+.networking .rack-frame {
+  padding: 0 9px; border: 2px solid #30435d; border-radius: 10px; background: #040914;
+  box-shadow: inset 7px 0 #16263b, inset -7px 0 #16263b, 0 18px 50px #0005;
+}
+.networking .rail { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; }
+.networking .rail i {
+  width: 9px; height: 9px; border-radius: 50%; border: 1px solid #526179;
+  background: linear-gradient(135deg, #243854 40%, #020812 41% 58%, #243854 59%);
+}
+.networking .vents { height: 9px; width: 70%; background: repeating-linear-gradient(90deg, #283950 0 2px, transparent 2px 5px); }
+.networking .rack-band + .rack-band { margin-top: 6px; }
+.networking .rack-band-label { padding: 5px 5px 2px; font-size: 12px; color: var(--ink-3); }
+.networking .rack-unit {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 7px;
+  min-height: 36px; margin: 3px 0; padding: 5px 9px; border-radius: 4px; text-decoration: none; color: var(--ink-2);
+  background: linear-gradient(#172942, #0e1b31); border: 1px solid #273a53;
+  box-shadow: inset 0 1px #33455c, inset 0 -3px #0a1629;
+}
+.networking .unit-n { font: 10.5px var(--font-mono); color: var(--ink-3); }
+.networking .unit-title { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
+.networking .ports { display: grid; grid-template-columns: repeat(2, 6px); gap: 3px; }
+.networking .ports i { height: 5px; background: #020914; border-bottom: 2px solid #426a86; }
+.networking .rack-unit:hover { border-color: var(--traffic); color: var(--ink); }
+.networking .rack-unit[aria-current=page] {
+  background: linear-gradient(110deg, #402b27, #211e26); border-color: #faac76; color: #ffcca6;
+  box-shadow: inset 3px 0 var(--sun), 0 0 14px #f69a5019;
+}
+.networking .rack-unit[aria-current=page] .unit-n { color: var(--sun); }
+.networking .rack-unit[aria-current=page] .ports i { border-color: var(--sun); }
+.networking .rack-unit[aria-current=page] .ports i:nth-child(2n) { border-color: var(--up); animation: activity 2.6s steps(1) infinite; }
+
+/* Page header */
+.networking .crumbs { margin-bottom: 22px; font-size: 13.5px; color: var(--ink-3); }
+.networking .crumbs a { color: var(--ink-2); text-decoration: none; }
+.networking .crumbs a:hover { color: var(--sun); }
+.networking .page-head { margin-bottom: 32px; }
+.networking .unit-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; font-size: 14px; color: var(--ink-3); }
+.networking .unit-line span { font: 500 12.5px var(--font-mono); color: var(--sun); }
+.networking .page-head h1 {
+  margin-top: 10px; max-width: 22ch; text-wrap: balance;
+  font: 650 clamp(38px, 4.4vw, 60px)/1.05 var(--font-display); letter-spacing: -.055em;
+}
+.networking .page-sub { margin-top: 14px; font: 500 clamp(17px, 1.5vw, 20px)/1.4 var(--font-display); letter-spacing: -.015em; color: var(--sun); }
+.networking .page-lede { margin-top: 16px; max-width: 64ch; font-size: 18px; line-height: 1.65; color: var(--ink-2); }
+.networking .page-note { margin-top: 14px; max-width: 64ch; font-size: 15.5px; color: var(--ink-3); }
+.networking .page-head .btn { margin-top: 28px; }
+.networking .page-head .chips { margin-top: 18px; }
+.networking .draft-note {
+  margin-top: 18px; max-width: 64ch; padding: 10px 14px; border-radius: 0 8px 8px 0;
+  border-left: 3px solid var(--warn); background: var(--warn-soft); font-size: 14.5px; color: var(--ink-2);
+}
+
+/* Player inside a page */
+.networking .page .fabric { margin-top: 4px; }
+.networking .page .fabric-svg { max-height: 480px; }
+.networking .page .rp-tabs { display: grid; gap: 4px; }
+.networking .rp-tab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.networking .rp-tab-group { flex: none; width: 92px; padding-left: 4px; font-size: 12px; color: var(--ink-3); }
+
+/* What I learned */
+.networking .learned-block {
+  margin-top: 26px; padding: 22px 26px 24px; border-radius: 12px;
+  background: linear-gradient(100deg, #0f2a30, #0c1b2f 75%); border: 1px solid #1f4b4b;
+  box-shadow: inset 3px 0 var(--up);
+}
+.networking .learned-block h2 { font: 600 20px/1.3 var(--font-display); letter-spacing: -.02em; color: var(--up); }
+.networking .learned-list { display: grid; gap: 12px; margin-top: 12px; }
+.networking .learned-list li { position: relative; max-width: 70ch; padding-left: 22px; font-size: 16.5px; line-height: 1.6; }
+.networking .learned-list li::before {
+  content: ''; position: absolute; left: 2px; top: .64em; width: 7px; height: 7px;
+  border-radius: 2px; background: var(--up); box-shadow: 0 0 8px #68e4c260;
+}
+.networking .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.networking .chips li { padding: 4px 10px; border-radius: 4px; background: #12223b; border: 1px solid #2e405c; font-size: 12.5px; color: var(--ink-2); }
+
+/* Content blocks and rows */
+.networking .block { margin-top: 52px; }
+.networking .block > h2 { margin-bottom: 14px; font: 600 24px/1.2 var(--font-display); letter-spacing: -.025em; }
+.networking .prose { max-width: 68ch; color: var(--ink-2); }
+.networking .rows { display: grid; border-top: 1px solid var(--rule); }
+.networking .rows > li { border-bottom: 1px solid var(--rule); }
+.networking .row {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px;
+  padding: 15px 6px; color: inherit; text-decoration: none;
+}
+.networking .row-plain { grid-template-columns: minmax(0, 1fr); }
+.networking a.row:hover { background: #ffffff06; }
+.networking a.row:hover .row-title { color: var(--sun); }
+.networking .row-key { font: 500 12.5px/1.9 var(--font-mono); color: var(--traffic); }
+.networking .row-body { display: grid; gap: 3px; min-width: 0; }
+.networking .row-title { font-size: 16px; font-weight: 500; line-height: 1.45; }
+.networking .row-meta { font-size: 13px; color: var(--ink-3); }
+.networking .row-text { max-width: 72ch; font-size: 14.5px; line-height: 1.55; color: var(--ink-3); }
+.networking .rows-tight .row { padding: 10px 6px; }
+.networking .rows-tight .row-title { font-size: 15px; font-weight: 400; color: var(--ink-2); }
+.networking .out { width: 12px; margin-left: 7px; vertical-align: -1px; fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-linecap: round; }
+
+/* Previous / next */
+.networking .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.networking .pager-link {
+  display: grid; gap: 4px; align-content: start; padding: 16px 18px; border-radius: 10px;
+  border: 1px solid var(--rule); text-decoration: none;
+  font: 600 17px/1.3 var(--font-display); letter-spacing: -.015em;
+}
+.networking .pager-link span { font: 400 13px var(--font-sans); letter-spacing: 0; color: var(--ink-3); }
+.networking .pager-link small { margin-top: 4px; font: 400 13.5px/1.5 var(--font-sans); letter-spacing: 0; color: var(--ink-3); }
+.networking .pager-link:hover { border-color: var(--sun); color: var(--sun); }
+.networking .pager-next { grid-column: 2; text-align: right; }
+
+/* Lab and lecture detail */
+.networking .steps { display: grid; gap: 12px; counter-reset: step; }
+.networking .steps > li { counter-increment: step; position: relative; padding: 16px 18px 16px 50px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.networking .steps > li::before { content: counter(step); position: absolute; left: 19px; top: 16px; font: 500 12.5px/1.6 var(--font-mono); color: var(--sun); }
+.networking .steps h3 { font: 600 16.5px/1.4 var(--font-sans); }
+.networking .steps p { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+.networking .code {
+  margin-top: 10px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap;
+  border-radius: 8px; border: 1px solid var(--rule); background: var(--code-bg);
+  font: 12.5px/1.6 var(--font-mono); color: var(--code-ink);
+}
+.networking .code.verify { color: var(--up); }
+.networking .bullets { display: grid; gap: 8px; margin-top: 8px; color: var(--ink-2); }
+.networking .bullets li { position: relative; max-width: 72ch; padding-left: 20px; }
+.networking .bullets li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 1px; border: 1.5px solid var(--traffic); }
+.networking .segments > li { padding: 16px 0; border-top: 1px solid var(--rule); }
+.networking .segments h3 { font: 600 17px/1.35 var(--font-display); letter-spacing: -.01em; }
+.networking .terms { display: grid; }
+.networking .terms > div { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 18px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.networking .terms dt { font-weight: 600; }
+.networking .terms dd { color: var(--ink-2); font-size: 15px; }
+
+/* Overview: the course as one path, with light running down the fiber once. */
+.networking .flow { position: relative; margin-top: 56px; padding-left: 40px; }
+.networking .flow::before { content: ''; position: absolute; left: 11px; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: #2b3d59; }
+.networking .flow::after {
+  content: ''; position: absolute; left: 10px; top: 0; width: 4px; height: 96px; border-radius: 4px; opacity: 0;
+  background: linear-gradient(transparent, #ffdeb4); filter: drop-shadow(0 0 6px #ff9500);
+  animation: fiber-run 3.2s cubic-bezier(.45, 0, .2, 1) .5s 1 both;
+}
+@keyframes fiber-run {
+  from { top: 0; opacity: 0; }
+  8%, 90% { opacity: 1; }
+  to { top: calc(100% - 96px); opacity: 0; }
+}
+.networking .flow-band + .flow-band { margin-top: 30px; }
+.networking .flow-band-label { margin: 0 0 6px 16px; font: 500 13.5px var(--font-sans); color: var(--ink-3); }
+.networking .flow-step { position: relative; }
+.networking .flow-step::before {
+  content: ''; position: absolute; left: -34px; top: 21px; width: 12px; height: 12px;
+  border-radius: 3px; border: 2px solid var(--rule-strong); background: var(--bg);
+}
+.networking .flow-step:has(.flow-link:hover)::before { border-color: var(--sun); background: var(--sun); box-shadow: 0 0 14px #ffad7080; }
+.networking .flow-link {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px;
+  padding: 14px 16px; border-radius: 10px; border: 1px solid transparent; text-decoration: none;
+}
+.networking .flow-link:hover { background: var(--surface); border-color: var(--rule); }
+.networking .flow-link:hover .flow-title { color: var(--sun); }
+.networking .flow-n { font: 500 12.5px/1.9 var(--font-mono); color: var(--sun); }
+.networking .flow-body { display: grid; gap: 4px; }
+.networking .flow-title { font: 600 21px/1.25 var(--font-display); letter-spacing: -.025em; }
+.networking .flow-what { max-width: 66ch; font-size: 15px; color: var(--ink-2); }
+.networking .flow-proof { font-size: 13px; color: var(--up); }
+.networking .flow-next { margin: 0 0 4px 74px; padding-bottom: 8px; font-size: 13.5px; color: var(--ink-3); }
+
+/* Concept page: the animation beside what I learned once there is room. */
+.networking .topic-top { display: grid; gap: 26px; }
+.networking .topic-top .learned-block { margin-top: 0; }
+.networking .block-side { margin-top: 30px; }
+.networking .block-side > h2 { font-size: 20px; }
+.networking .topic-side .row { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+
+/* Lecture notes: a ruled list that flows into as many columns as fit. */
+.networking .notes-group + .notes-group { margin-top: 26px; }
+.networking .notes-label { margin-bottom: 6px; font: 600 15px/1.3 var(--font-sans); color: var(--traffic); }
+.networking .notes { columns: 3 290px; column-gap: 34px; }
+.networking .note { break-inside: avoid; padding: 12px 0 14px; border-top: 1px solid var(--rule); }
+.networking .note h4 { font: 600 15.5px/1.4 var(--font-sans); }
+.networking .note p { margin-top: 4px; font-size: 14.5px; line-height: 1.55; color: var(--ink-3); }
+.networking .notes-more { margin-top: 4px; }
+.networking .notes-more > summary { list-style: none; padding: 8px 0; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--sun); }
+.networking .notes-more > summary::-webkit-details-marker { display: none; }
+.networking .notes-more[open] > summary { color: var(--ink-3); }
+
+@container main (min-width: 1060px) {
+  .networking .topic-top { grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr); align-items: start; gap: 32px; }
+  .networking .topic-player { position: sticky; top: 24px; }
+  .networking .rows-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+  .networking .detail-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .networking .detail-aside { position: sticky; top: 24px; }
+  .networking .detail-main > .block:first-child { margin-top: 0; }
+  .networking .overview { display: grid; grid-template-columns: minmax(330px, .78fr) minmax(0, 1.22fr); gap: 56px; align-items: start; }
+  .networking .overview-head { position: sticky; top: 40px; margin-bottom: 0; }
+  .networking .overview .flow { margin-top: 0; }
+}
+@container main (max-width: 560px) {
+  .networking .rp-tab-group { width: 100%; padding: 4px 4px 0; }
+}
+@container main (min-width: 1360px) {
+  .networking .topic-top { grid-template-columns: minmax(0, 1.5fr) minmax(380px, 1fr); }
+}
+
+/* Small screens: the rack folds into a drawer under a slim bar. */
+@media (max-width: 1000px) {
+  .networking .shell { grid-template-columns: minmax(0, 1fr); }
+  .networking .side {
+    z-index: 30; height: auto; overflow: visible; gap: 0; padding: 12px 18px;
+    border-right: 0; border-bottom: 1px solid var(--rule);
+    background-color: rgb(6 14 29 / 96%); backdrop-filter: blur(12px);
+  }
+  .networking .side-toggle {
+    display: block; margin-left: auto; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--rule-strong); background: transparent; font-size: 13.5px; font-weight: 500;
+  }
+  .networking .side-toggle[aria-expanded=true] { border-color: var(--sun); color: var(--sun); }
+  .networking .side-rack { display: none; }
+  .networking .side[data-open=true] .side-rack {
+    display: flex; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 64px);
+    overflow-y: auto; padding: 14px 18px 22px; background: #060e1d; border-bottom: 1px solid var(--rule);
+  }
+  .networking .shell-main { padding: 20px 22px 80px; }
+}
+@media (max-width: 640px) {
+  .networking .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .networking .row-go, .networking .row-soon { justify-self: start; margin-top: 8px; }
+  .networking .terms > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .networking .pager { grid-template-columns: minmax(0, 1fr); }
+  .networking .pager-next { grid-column: auto; text-align: left; }
+  .networking .flow { padding-left: 30px; }
+  .networking .flow::before { left: 7px; }
+  .networking .flow::after { left: 6px; }
+  .networking .flow-step::before { left: -28px; }
+  .networking .flow-link { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px; }
+  .networking .flow-band-label { margin-left: 12px; }
+  .networking .flow-next { margin-left: 12px; }
+  .networking .learned-block { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .networking .flow::after { display: none; }
+  .networking .rack-unit[aria-current=page] .ports i { animation: none; }
+}
+
+/* The horizontal scale is the time to finish the entire round. */
+.networking .ai-intro { display:grid; gap:32px; align-items:center; }
+.networking .ai-intro .page-head { margin:0; }
+.networking .ai-intro h1 { font-size:clamp(42px,5vw,78px); }
+.networking .jump, .networking .speed { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.networking .jump { margin-top:24px; }
+.networking .jump .btn { margin:0; }
+.networking .jump > a:not(.btn), .networking .source-note { color:var(--traffic); text-underline-offset:4px; }
+.networking .barrier { min-width:0; }
+.networking .barrier .fabric-bar { padding:16px 20px; }
+.networking .barrier-time { color:var(--up); font:500 18px var(--font-mono); }
+.networking .race { padding:23px 18px; display:grid; gap:16px; }
+.networking .lane { display:grid; grid-template-columns:auto minmax(0,1fr) 44px; gap:10px; align-items:center; color:var(--ink-2); font:500 12px var(--font-mono); }
+.networking .lane > span:last-child { text-align:right; }
+.networking .track { height:26px; display:flex; border-right:2px solid var(--up); background:#07142b; }
+.networking .transfer { background:linear-gradient(90deg,#406cb1,var(--traffic)); transform-origin:left; animation:send 1s linear both; }
+.networking .lane:last-child .transfer { background:linear-gradient(90deg,#237873,var(--up)); }
+.networking .waiting { flex:1; display:grid; place-items:center; font-size:11px; color:#ffd3aa; background:repeating-linear-gradient(120deg,#462e27 0 3px,#332731 3px 7px); }
+@keyframes send { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+.networking .speed { padding:0 18px 16px; gap:8px; justify-content:space-between; font-size:14px; }
+.networking .speed div { display:flex; gap:4px; }
+.networking .speed button { padding:8px 11px; border:1px solid var(--rule-strong); border-radius:6px; background:var(--sunk); cursor:pointer; }
+.networking .speed button[aria-pressed=true] { background:var(--up-soft); border-color:var(--up); color:var(--up); }
+.networking .barrier figcaption { padding:15px 18px; border-top:1px solid var(--rule); color:var(--ink-2); font-size:15px; }
+.networking .barrier figcaption strong { color:var(--ink); }
+.networking .barrier small, .networking .model-note { display:block; font-size:13px; margin-top:8px; color:var(--ink-3); }
+.networking .ai-notes,.networking .ai-path { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:26px; }
+.networking .ai-path { margin-top:34px; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); }
+.networking .ai-path .flow { margin:0; }
+.networking .ai-path .flow::after { display:none; }
+.networking .ai-path h3 { margin:0 0 10px 16px; font:600 22px var(--font-display); letter-spacing:-.03em; }
+.networking .ai-path .flow-link { grid-template-columns:35px 1fr; }
+.networking .ai-notes h3 { font:600 19px/1.35 var(--font-display); }
+.networking .source-note { display:inline-block; margin-top:12px; font-size:13px; }
+.networking .topic-side .prose { line-height:1.75; }
+@container main (min-width: 880px) {
+  .networking .ai-intro { grid-template-columns:1fr 1.05fr; gap:4%; }
+  .networking .topic-top { grid-template-columns:minmax(0,1.4fr) minmax(310px,1fr); align-items:start; }
+}
+@container main (max-width: 360px) {
+  .networking .race { padding:18px 10px; }
+  .networking .lane { gap:5px; font-size:11px; }
+  .networking .waiting { font-size:9px; }
+  .networking .speed { padding:0 10px 12px; }
+  .networking .speed button { padding:7px 9px; }
+
+}
+@media (prefers-reduced-motion: reduce) { .networking .transfer { animation:none; } }
+.networking .budget { margin-top:24px; padding-top:18px; border-top:1px solid var(--rule); }
+.networking .budget h2 { font:600 21px var(--font-display); }
+.networking .budget label { display:grid; grid-template-columns:1fr auto; gap:6px; margin:16px 0; font-size:14px; }
+.networking .budget b { font-family:var(--font-mono); font-weight:500; }
+.networking .budget input { grid-column:1/-1; width:100%; accent-color:var(--up); cursor:pointer; }
+.networking .budget output { color:var(--up); font:600 21px var(--font-display); }
+.networking .budget p { margin-top:6px; color:var(--ink-2); font-size:14px; }
+
+@media (max-width: 420px) {
+  .networking .side { padding-inline: 12px; }
+  .networking .side-head { gap: 8px; }
+  .networking .side-toggle { padding-inline: 9px; }
+  .networking .side-course strong { font-size: 15px; }
+  .networking .side-head .mark svg { width: 30px; }
+}

@@ -10,6 +10,10 @@ const nextConfig = {
   turbopack: { root: __dirname },
   poweredByHeader: false,
   compress: true,
+  devIndicators: false,
+  async redirects() {
+    return [{ source: '/dcn/:path*', destination: '/datacenter-networks/:path*', permanent: false }];
+  },
   async headers() {
     return [
       {

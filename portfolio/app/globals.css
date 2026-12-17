@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; }
 .topbar-inner { height: 86px; justify-content: space-between; gap: 3vw; }
 .topbar a { text-decoration: none; }
 .mark svg { width: 48px; display: block; }
-.topbar nav { gap: clamp(18px, 3vw, 44px); }
+.topbar nav { gap: clamp(14px, 2.1vw, 32px); }
 .topbar nav a, .menu-toggle, .resume { font-size: 14px; font-weight: 500; }
 .topbar nav a:hover, .social:hover { color: var(--sun); }
 .menu-toggle { display: none; }
@@ -115,7 +115,7 @@ button { font: inherit; color: inherit; }
 .hero-actions { text-shadow: none; }
 .hero-content {
   min-height: clamp(635px, 50vw, 840px); display: flex; align-items: center;
-  padding-block: 130px 98px;
+  padding-block: 112px 78px;
 }
 .hero-copy { width: min(44vw, 568px); }
 .availability { gap: 11px; font-size: 13px; font-weight: 500; color: #d9e5f7; }
@@ -129,7 +129,60 @@ button { font: inherit; color: inherit; }
 }
 .profession { font: 500 clamp(20px, 1.95vw, 28px)/1.3 var(--font-display); color: var(--sun); letter-spacing: -.025em; }
 .hero-lede { margin-top: 22px; max-width: min(45ch, 35vw); font-size: clamp(16px, 1.28vw, 18px); line-height: 1.7; color: #d1dbed; }
-.hero-actions { gap: 16px; margin-top: 32px; }
+/* A short list fits beside the aisle. Larger collections span the full width below it. */
+.hero-networks { display: grid; max-width: 464px; margin-top: 22px; }
+.hero-networks h2 {
+  padding-bottom: 8px; border-bottom: 1px solid #a8bfdf40;
+  font: 500 15px/1.4 var(--font-sans); color: var(--ink-2);
+}
+.collection-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  column-gap: 28px; padding-top: 28px;
+}
+.collection-grid h2 {
+  grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+  font: 600 26px/1.2 var(--font-display); letter-spacing: -.03em;
+}
+.collection-grid .collection-link { gap: 9px; font-size: 17px; }
+.collection-link {
+  --path-color: var(--traffic);
+  display: grid; grid-template-columns: 34px minmax(0, 1fr);
+  gap: 13px; align-items: center; padding: 12px 2px 12px 0;
+  border-bottom: 1px solid #a8bfdf40; text-decoration: none;
+  font: 600 19px/1.25 var(--font-display); letter-spacing: -.025em;
+}
+.collection-link[data-icon="multipath"] { --path-color: var(--up); }
+.collection-link small {
+  display: block; margin-top: 5px; font: 400 13px/1.45 var(--font-sans);
+  letter-spacing: normal; color: var(--ink-2); text-wrap: pretty;
+}
+.collection-icon { width: 100%; fill: none; stroke: var(--path-color); stroke-width: 1.4; }
+.collection-icon .stations { fill: var(--path-color); stroke: var(--bg); stroke-width: 1; }
+.collection-title { display: inline-flex; align-items: center; gap: 10px; }
+.collection-title > span {
+  position: relative; border-bottom: 1px solid color-mix(in srgb, var(--path-color) 60%, transparent);
+}
+.collection-title svg { flex: none; width: 18px; height: 14px; fill: var(--path-color); }
+.collection-link:is(:hover, :focus-visible) .collection-title { color: var(--path-color); }
+.collection-link:is(:hover, :focus-visible) .collection-title > span { border-color: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .collection-link:is(:hover, :focus-visible) .collection-title > span::after {
+    content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ink)) no-repeat;
+    background-size: 20% 100%; animation: collection-pulse .48s ease-out both;
+    filter: drop-shadow(0 0 3px var(--path-color));
+  }
+  .collection-title svg { transition: transform .16s; }
+  .collection-link:is(:hover, :focus-visible) .collection-title svg { transform: translateX(4px); }
+}
+@keyframes collection-pulse {
+  from { background-position: -25% 0; }
+  to { background-position: 125% 0; }
+}
+@media (max-width: 980px) {
+  .collection-link { gap: 10px; grid-template-columns: 28px minmax(0, 1fr); font-size: 17px; padding-block: 10px; }
+}
+.hero-actions { gap: 16px; margin-top: 24px; }
 .btn {
   justify-content: center; gap: 14px; padding: 0 21px; background: var(--sun); height: 48px;
   color: var(--bg); font-weight: 600; border-radius: 9px; text-decoration: none; font-size: 15px; margin-right: 9px;
@@ -156,11 +209,11 @@ button { font: inherit; color: inherit; }
 @media (min-width: 761px) and (max-width: 1050px) {
   :root { --gutter: 5vw; }
   .hero-copy { width: 46vw; }
-  .hero-lede { max-width: 38vw; }
+  .hero-lede { max-width: 41vw; }
   .hero h1 { font-size: 6vw; }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#08122599 32%,transparent 58%); }
 }
-@media (max-width: 760px) {
+@media (max-width: 910px) {
   .topbar-inner { height: 68px; }
   .menu-toggle { display: block; border: none; background: transparent; margin-left: auto; padding: 10px; cursor: pointer; }
   .topbar nav { display: none; }
@@ -170,7 +223,10 @@ button { font: inherit; color: inherit; }
   }
   .topbar nav a { padding-block: 11px; }
   .resume { padding: 6px 12px; }
+}
+@media (max-width: 760px) {
   .mark svg { width: 40px; }
+  .hero-networks { margin-top: 16px; }
   .hero-content { min-height: 0; padding-block: 106px clamp(295px, 70vw, 405px); }
   .hero-copy { width: 100%; }
   .hero h1 { font-size: clamp(36px, 11vw, 66px); margin: 20px 0 6px; }

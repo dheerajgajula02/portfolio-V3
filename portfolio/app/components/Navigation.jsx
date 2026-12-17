@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { profile } from '../data/profile';
 
@@ -38,6 +39,7 @@ export default function Navigation() {
           {open ? 'Close' : 'Menu'}
         </button>
         <nav id="links" aria-label="Sections" data-open={open}>
+          <Link href="/ai-networking" onClick={() => setOpen(false)}>AI Networking</Link>
           {sections.map(([id, title]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{title}</a>)}
         </nav>
         <a className="resume" href={profile.links.resume} target="_blank" rel="noopener">

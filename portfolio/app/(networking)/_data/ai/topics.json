@@ -1,0 +1,673 @@
+[
+  {
+    "id": "ai-traffic",
+    "title": "Training traffic",
+    "label": "Why AI changes the network",
+    "question": "Why does one slow transfer leave a whole group of GPUs waiting?",
+    "learned": "I look at the last transfer on the critical path. A good average can hide a long wait at the synchronization point.",
+    "example": "If three ranks finish in 4 ms and the fourth takes 8 ms, the first three spend a combined 12 GPU-ms waiting. Overlapping communication with useful compute can hide part of that wait.",
+    "readings": [
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=0roIi1pscts",
+        "title": "Keynote: Networking for AI and HPC, and Ultra Ethernet"
+      }
+    ],
+    "notes": [
+      {
+        "title": "AI training saturates network links",
+        "body": "Training uses many GPUs communicating as part of a shared computation, and the back-end network carries high-bandwidth GPU-to-GPU traffic. Keeping that fabric highly utilized requires effective congestion control, telemetry, and load balancing."
+      },
+      {
+        "title": "The slowest transfer sets the round",
+        "body": "Synchronous training alternates computation with communication across many GPUs. A slow transfer can extend the communication round and delay the next step.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, section 1"
+      }
+    ]
+  },
+  {
+    "id": "collectives",
+    "title": "GPU collectives",
+    "label": "Why AI changes the network",
+    "question": "How does a ring all-reduce give every GPU the same result without sending everything to one server?",
+    "learned": "I break all-reduce into reduce-scatter and all-gather. The first combines contributions for each shard and the second shares the completed shards.",
+    "example": "With four ranks and a 1 GB tensor per rank, each sends three 250 MB chunks per phase. That is 1.5 GB sent per rank across both phases, before headers. An all-to-all instead sends distinct data to different peers, as in expert routing.",
+    "readings": [
+      {
+        "url": "https://www.youtube.com/watch?v=0roIi1pscts",
+        "title": "Keynote: Networking for AI and HPC, and Ultra Ethernet"
+      },
+      {
+        "url": "https://learning.oreilly.com/library/view/ai-data-center/9780135436370/",
+        "title": "AI Data Center Network Design and Technologies (subscription book)"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Synchronizing distributed training",
+        "body": "Distributed graphics processing units periodically combine their computed results and distribute the aggregate for another training iteration. The synchronization creates bursts of network traffic when participants exchange their results."
+      },
+      {
+        "title": "What each rank gets back",
+        "body": "NVIDIA’s NCCL library implements the collective. Reduce sends a result to one root rank. All-reduce returns the result to every rank, so each data-parallel replica can apply the same update.",
+        "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html",
+        "src": "NVIDIA NCCL, Collective Operations"
+      }
+    ]
+  },
+  {
+    "id": "cluster-anatomy",
+    "title": "Scale-up and scale-out",
+    "label": "Why AI changes the network",
+    "question": "Where does a transfer leave the GPU interconnect and enter the Ethernet fabric?",
+    "learned": "I map each communication group to physical links. A collective that crosses servers can hit a different bandwidth limit from one that stays inside a GPU domain.",
+    "example": "In a rail-optimized layout, corresponding GPU positions across servers attach to a common rail. Traffic that crosses rails may need an extra tier or a local transfer first.",
+    "readings": [
+      {
+        "url": "https://www.youtube.com/watch?v=_nQ88kCwqfg",
+        "title": "Networking for AI Scaling"
+      },
+      {
+        "url": "https://youtu.be/8PPICQ0IC9g",
+        "title": "InfiniBand vs RoCE vs Ultra Ethernet"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Scale-up and scale-out GPU fabrics",
+        "body": "The keynote distinguishes a scale-up network connecting GPUs in tightly coupled domains from scale-out networking that connects many servers into a cluster. Each GPU server commonly has an internal GPU interconnect and network interfaces leading to the scale-out fabric."
+      }
+    ]
+  },
+  {
+    "id": "rdma",
+    "title": "RDMA and RoCEv2",
+    "label": "RDMA and lossless Ethernet",
+    "question": "How can one host write a buffer on another without asking the remote CPU to copy the payload?",
+    "learned": "I separate setup from data movement. Software registers memory and posts work, then the network adapters move bytes and check access rights.",
+    "example": "For an RDMA Write, the initiator supplies a remote address and key. A local completion indicates transport progress under the operation’s semantics. The remote application still needs a way to know when to consume the data.",
+    "readings": [
+      {
+        "url": "https://www.youtube.com/watch?v=E50c2z5RMoQ",
+        "title": "RDMA over Converged Ethernet Version 2 for AI Data Centers"
+      },
+      {
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+        "title": "DCQCN (SIGCOMM paper on congestion control for large-scale RDMA)"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Registration and the fast path",
+        "body": "Remote direct memory access (RDMA) lets network interface cards transfer data between registered memory buffers while bypassing the host network stack. This reduces CPU overhead and latency.",
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+        "src": "Congestion Control for Large-Scale RDMA Deployments, section 1"
+      },
+      {
+        "title": "InfiniBand and routed Ethernet",
+        "body": "InfiniBand uses hop-by-hop credits to protect link buffers. RoCEv2 carries RDMA over UDP/IP. A common Ethernet design combines priority pauses with end-to-end rate control, though other deployments can tolerate loss."
+      }
+    ]
+  },
+  {
+    "id": "pfc",
+    "title": "Priority flow control",
+    "label": "RDMA and lossless Ethernet",
+    "question": "How can a congested receiver stall a transfer going somewhere else?",
+    "learned": "I trace pause frames upstream one hop at a time. Every flow sharing that paused priority on the link can stall.",
+    "example": "At 400 Gb/s, a microsecond of reaction time consumes 50 KB of headroom at line rate. The receiver still has to absorb in-flight traffic after it requests a pause.",
+    "readings": [
+      {
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+        "title": "DCQCN (SIGCOMM paper on congestion control for large-scale RDMA)"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=E50c2z5RMoQ",
+        "title": "RDMA over Converged Ethernet Version 2 for AI Data Centers"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Pause a congested priority",
+        "body": "Priority Flow Control (PFC) applies Ethernet flow control to individual priority classes when a queue is congested. Its eight priorities provide coarse isolation, so multiple applications sharing one priority can be paused together."
+      },
+      {
+        "title": "Pausing a priority",
+        "body": "Priority-based flow control (PFC) asks an upstream device to pause when buffers fill. Its coarse granularity can block unrelated traffic and reduce fairness.",
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+        "src": "Congestion Control for Large-Scale RDMA Deployments, section 1"
+      }
+    ]
+  },
+  {
+    "id": "congestion-control",
+    "title": "ECN and DCQCN",
+    "label": "RDMA and lossless Ethernet",
+    "question": "How does a queue inside a switch persuade a remote GPU sender to slow down?",
+    "learned": "I check whether explicit congestion notification starts early enough for the sender to react before the pause threshold is reached.",
+    "example": "In DCQCN, the switch marks data and the receiver sends a congestion notification packet back. TIMELY instead uses changes in round-trip delay. Both feedback loops take time, so a short burst can still fill the queue.",
+    "readings": [
+      {
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+        "title": "DCQCN (SIGCOMM paper on congestion control for large-scale RDMA)"
+      },
+      {
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p537.pdf",
+        "title": "TIMELY (delay-based congestion control)"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Shape traffic at the sender",
+        "body": "Remote Direct Memory Access (RDMA) congestion control can adjust the rate at which a network interface sends traffic. Slowing a sender before buffers overflow can reduce packet loss and retransmission."
+      },
+      {
+        "title": "Feedback for RoCE",
+        "body": "Datacenter Quantized Congestion Notification (DCQCN) provides end-to-end congestion control for RDMA over Converged Ethernet. Its rate adjustment reduces congestion that would otherwise trigger priority pauses and harm fairness.",
+        "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+        "src": "Congestion Control for Large-Scale RDMA Deployments, abstract and section 1"
+      }
+    ]
+  },
+  {
+    "id": "incast",
+    "title": "Receiver incast",
+    "label": "RDMA and lossless Ethernet",
+    "question": "Why can a fabric with plenty of spare capacity still drop packets at the last hop?",
+    "learned": "I add the senders’ rates at the point where they converge. Changing a spine cannot widen the final receiver link.",
+    "example": "Four 100 Gb/s senders converging on one 100 Gb/s port build a queue at 300 Gb/s. A 10 µs burst adds 375 KB if all four sustain line rate. Receiver credits can pace that burst before it forms.",
+    "readings": [
+      {
+        "url": "https://people.csail.mit.edu/alizadeh/papers/dctcp-sigcomm10.pdf",
+        "title": "DCTCP"
+      },
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Many senders share one destination",
+        "body": "In incast, multiple senders compete for the same destination capacity. Receiver-assigned credits can distribute that capacity among the active flows.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, section 3.3.3"
+      }
+    ]
+  },
+  {
+    "id": "ecmp-ai",
+    "title": "Elephant collisions",
+    "label": "Spreading load across the fabric",
+    "question": "What happens when two high-rate GPU flows hash onto the same equal-cost path?",
+    "learned": "I compare per-uplink counters with the aggregate. One saturated member beside an idle one points to a placement problem.",
+    "example": "With four equally likely paths and two independent hashes, the second flow has a one-in-four chance of landing on the first flow’s path. Both can stay pinned for the duration of a transfer.",
+    "readings": [
+      {
+        "url": "https://people.csail.mit.edu/alizadeh/papers/conga-sigcomm14.pdf",
+        "title": "CONGA (Cisco ACI)"
+      },
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Hash collisions on large flows",
+        "body": "Equal-cost multipath (ECMP) hashes flows onto available paths without knowing downstream congestion. A few large flows can collide and leave other paths underused.",
+        "url": "https://people.csail.mit.edu/alizadeh/papers/conga-sigcomm14.pdf",
+        "src": "CONGA, section 1"
+      }
+    ]
+  },
+  {
+    "id": "load-balancing",
+    "title": "Adaptive routing",
+    "label": "Spreading load across the fabric",
+    "question": "When should a switch move a burst of packets to another path?",
+    "learned": "I compare congestion along the whole path. A quiet local uplink can lead straight into a busy downstream queue.",
+    "example": "A flowlet boundary gives packets on the old path time to drain. If the idle gap is shorter than the difference in path delay, packets taking the new path can overtake them.",
+    "readings": [
+      {
+        "url": "https://people.csail.mit.edu/alizadeh/papers/conga-sigcomm14.pdf",
+        "title": "CONGA (Cisco ACI)"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=bLzFU57utow",
+        "title": "Tomahawk 6 video"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Global load balancing",
+        "body": "The Tomahawk 6 talk describes global load balancing as selecting an outgoing link using network-wide path intelligence, beyond local per-packet selection of the least-loaded link. This can steer traffic around congestion and, as claimed in the talk, improve throughput versus static equal-cost multipath routing."
+      },
+      {
+        "title": "Feedback chooses paths for flowlets",
+        "body": "CONGA divides flows into bursts called flowlets and uses congestion feedback from remote switches to select paths. This lets the fabric adapt to congestion and asymmetry without changing TCP.",
+        "url": "https://people.csail.mit.edu/alizadeh/papers/conga-sigcomm14.pdf",
+        "src": "CONGA, abstract"
+      }
+    ]
+  },
+  {
+    "id": "spraying",
+    "title": "Packet spraying",
+    "label": "Spreading load across the fabric",
+    "question": "Can packets from one transfer use several paths without waiting for each other?",
+    "learned": "I treat reordering and loss as separate events. A late packet can fill a gap without the sender having to replay everything after it.",
+    "example": "An endpoint can vary packet entropy to influence a switch hash. Explicit source routing goes further by naming a path. In either case the receiver needs enough information to place each arriving payload.",
+    "readings": [
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      },
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=0roIi1pscts",
+        "title": "Keynote: Networking for AI and HPC, and Ultra Ethernet"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Spread traffic across planes",
+        "body": "Packet spraying distributes a large flow across multiple fabric planes. Symmetric paths have similar hop counts and processing delays, making arrival timing more predictable while allowing the flow to use aggregate bandwidth."
+      },
+      {
+        "title": "Packet spraying uses fabric paths",
+        "body": "Packet spraying distributes packets from a flow over multiple paths, increasing path utilization when a small number of large GPU flows would otherwise collide on one path. Packets can arrive out of order because paths have different delays, so the endpoint transport must handle reordering and loss detection."
+      },
+      {
+        "title": "Spread packets and recover gaps",
+        "body": "Multipath Reliable Connection (MRC) distributes packets across paths and places received data in memory out of order. Selective retransmission repairs missing data without resending every later packet.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, section 1"
+      }
+    ]
+  },
+  {
+    "id": "uec",
+    "title": "Ultra Ethernet",
+    "label": "Ultra Ethernet",
+    "question": "Which parts of a reliable transfer belong at the endpoints when Ethernet can drop and reorder packets?",
+    "learned": "I separate the operation the application requested from the service used to deliver its packets. That lets the transport choose how much ordering it needs.",
+    "example": "The Ultra Ethernet Consortium defines Ultra Ethernet Transport (UET). Its semantic layer describes operations, packet delivery tracks progress, congestion management controls injection, and security protects traffic.",
+    "readings": [
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      },
+      {
+        "url": "https://ultraethernet.org/wp-content/uploads/sites/20/2026/08/UE-Specification-1.0.3.pdf",
+        "title": "Ultra Ethernet Specification 1.0.3"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=0roIi1pscts",
+        "title": "Keynote: Networking for AI and HPC, and Ultra Ethernet"
+      }
+    ],
+    "notes": [
+      {
+        "title": "An Ethernet transport for parallel systems",
+        "body": "Ultra Ethernet defines a transport architecture for high-performance communication over Ethernet. Its transport separates semantics, packet delivery, congestion management and security.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, sections 1 and 3"
+      }
+    ]
+  },
+  {
+    "id": "uet-transport",
+    "title": "UET packet delivery",
+    "label": "Ultra Ethernet",
+    "question": "How can a transfer be reliable when packet 3 arrives before packet 2?",
+    "learned": "I distinguish delivery order from completion. A reliable unordered operation can accept later data while tracking what is still missing.",
+    "example": "Reliable ordered delivery adds an ordering constraint. Reliable unordered idempotent delivery can exploit operations whose repeated execution has the same effect. An overwrite and an increment behave differently if repeated.",
+    "readings": [
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      },
+      {
+        "url": "https://ultraethernet.org/wp-content/uploads/sites/20/2026/08/UE-Specification-1.0.3.pdf",
+        "title": "Ultra Ethernet Specification 1.0.3"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Choose ordering and reliability",
+        "body": "Ultra Ethernet Transport offers reliable unordered, reliable ordered, reliable unordered idempotent and unreliable unordered delivery modes. Reliable unordered delivery supports packet spraying while preserving reliable delivery.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, section 3.2.1"
+      },
+      {
+        "title": "Short-lived delivery state",
+        "body": "Packet delivery contexts track packet transmission and can be created without delaying the first packet. This allows endpoints to manage reliable transfers without permanently reserving a context for every possible peer.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, section 3.2"
+      }
+    ]
+  },
+  {
+    "id": "uet-congestion",
+    "title": "UET congestion control",
+    "label": "Ultra Ethernet",
+    "question": "Is the bottleneck a switch in the fabric or a receiver facing too many senders?",
+    "learned": "I use network signals to reason about congestion along the path and receiver credits to reason about how much data can arrive at one destination.",
+    "example": "A packet can arrive quickly through an empty fabric while many peers are about to target the same receiver. A receiver that grants credits across those flows can constrain the combined burst.",
+    "readings": [
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      },
+      {
+        "url": "https://ultraethernet.org/wp-content/uploads/sites/20/2026/08/UE-Specification-1.0.3.pdf",
+        "title": "Ultra Ethernet Specification 1.0.3"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Combine network signals",
+        "body": "Network Signal-based Congestion Control combines explicit congestion notification with round-trip time to adjust a sender window. Marking with high delay signals congestion and leads to an aggressive reduction.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, section 3.3.1"
+      },
+      {
+        "title": "Receiver grants credits",
+        "body": "Receiver Credit-based Congestion Control allocates credits across incoming flows at the receiver. This can divide a constrained destination link among competing senders during incast.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, sections 3.3.2 and 3.3.3"
+      }
+    ]
+  },
+  {
+    "id": "ue-link",
+    "title": "Link-level recovery",
+    "label": "Ultra Ethernet",
+    "question": "What can two adjacent ports repair before an endpoint notices a loss?",
+    "learned": "I distinguish replay on one physical link from end-to-end recovery. A link can retry a corrupted frame but cannot repair a drop at a different switch.",
+    "example": "With credit-based flow control the transmitter tracks the next hop’s available buffer space. Link-level retry uses saved frames to recover errors. Each mechanism consumes state for a different reason.",
+    "readings": [
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      },
+      {
+        "url": "https://ultraethernet.org/wp-content/uploads/sites/20/2026/08/UE-Specification-1.0.3.pdf",
+        "title": "Ultra Ethernet Specification 1.0.3"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Local recovery and flow control",
+        "body": "Link-level retry keeps a replay buffer and retransmits frames after link errors. Optional credit-based flow control limits transmission according to available receiving capacity on a link.",
+        "url": "https://arxiv.org/html/2508.08906v1",
+        "src": "Ultra Ethernet Design Principles, section 3.5"
+      }
+    ]
+  },
+  {
+    "id": "mrc",
+    "title": "OpenAI MRC",
+    "label": "Transports in production",
+    "question": "How does a training transfer survive a failed path without waiting for routing to converge?",
+    "learned": "I trace two signals separately. A trimmed header reports congestion. Unexplained loss makes the path suspect, so the sender can move the missing data elsewhere.",
+    "example": "Multipath Reliable Connection (MRC) preserves RoCE reliable connection semantics. The sender spreads packets across physical paths. The receiving NIC can place later payloads directly at their destination addresses while one packet is being repaired.",
+    "readings": [
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=yB-_4lkSsEs",
+        "title": "AI Backend: Deploying SRv6 uSID and SONiC"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Physical paths beneath MRC",
+        "body": "An 800 Gb/s interface can fan out into eight 100 Gb/s links, each reaching a separate plane. The planes give the transport independent paths to choose from."
+      },
+      {
+        "title": "Why the last hop is different",
+        "body": "In the deployment described by OpenAI, internal ECN marks identify busy paths. The team disables marking on the final hop because incast there affects every route into the same receiver.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, section 2.1"
+      },
+      {
+        "title": "When to bring a path back",
+        "body": "The NIC tracks path health by entropy value. After unexplained loss it stops using that value for data. Background probes let it restore a recovered path without permanently losing capacity.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, section 2.1"
+      }
+    ]
+  },
+  {
+    "id": "srv6-sonic",
+    "title": "SRv6 path steering",
+    "label": "Transports in production",
+    "question": "How can the sender change a packet’s route while the switches keep the same forwarding entries?",
+    "learned": "I separate the path choice from delivery guarantees. Segment Routing over IPv6 steers each packet, while MRC detects loss and retries missing data.",
+    "example": "In the SONiC deployment example, a compressed sequence of micro-segments fits in the outer IPv6 destination. A switch consumes the active instruction and exposes the next one. Packets already in flight retain their original instructions.",
+    "readings": [
+      {
+        "url": "https://www.youtube.com/watch?v=yB-_4lkSsEs",
+        "title": "AI Backend: Deploying SRv6 uSID and SONiC"
+      },
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Encode a path in the packet",
+        "body": "This deployment precomputes paths and uses static switch entries. The sending adapter can choose a different route for the next packet without updating the switch control plane. Other SRv6 deployments can use dynamic routing.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, section 2.2"
+      }
+    ]
+  },
+  {
+    "id": "transports",
+    "title": "Transport choices",
+    "label": "Transports in production",
+    "question": "Where does each transport put the work of spreading load and recovering loss?",
+    "learned": "I compare what the network must guarantee with what the adapter can repair. That tells me whether taking a second path is safe for a single operation.",
+    "example": "A conventional RoCEv2 flow often stays on one path to preserve order. MRC extends reliable connection semantics with multipath recovery. UET offers several delivery modes. Google’s Falcon explores a hardware transport beneath upper-layer protocols such as RDMA.",
+    "readings": [
+      {
+        "url": "https://www.microsoft.com/en-us/research/publication/falcon-a-reliable-low-latency-hardware-transport/",
+        "title": "Falcon — A Reliable, Low Latency Hardware Transport (ACM)"
+      },
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      },
+      {
+        "url": "https://arxiv.org/pdf/2508.08906v1",
+        "title": "Ultra Ethernet's Design Principles and Architectural Innovations"
+      },
+      {
+        "url": "https://youtu.be/8PPICQ0IC9g",
+        "title": "InfiniBand vs RoCE vs Ultra Ethernet"
+      }
+    ],
+    "notes": [
+      {
+        "title": "RoCE and MRC",
+        "body": "RoCEv2 encapsulates its transport in IP and UDP for routed Ethernet networks. MRC extends the RoCE reliable connection semantic layer with multipath delivery and selective retransmission.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Congestion Control for Large-Scale RDMA Deployments, section 1 and Resilient AI Supercomputer Networking, section 1"
+      },
+      {
+        "title": "Falcon separates the upper-layer protocol",
+        "body": "Falcon maps both RDMA and NVMe operations onto a hardware transport. Fine-grained round-trip timing, per-flow shaping and rapid retransmission help it operate over lossy Ethernet.",
+        "url": "https://cloud.google.com/blog/topics/systems/introducing-falcon-a-reliable-low-latency-hardware-transport",
+        "src": "Google Cloud, Introducing Falcon"
+      }
+    ]
+  },
+  {
+    "id": "switch-silicon",
+    "title": "Switch silicon",
+    "label": "Building the fabric",
+    "question": "How do switch capacity and lane speed set the number of ports available for a fabric?",
+    "learned": "I start with aggregate bandwidth divided by port speed, then check which breakouts the silicon, optics and chassis actually support.",
+    "example": "At 51.2 Tb/s, 64 ports of 800 Gb/s and 128 ports of 400 Gb/s consume the same bandwidth. Doubling the switch budget to 102.4 Tb/s allows 128 ports at 800 Gb/s in the bandwidth model.",
+    "readings": [
+      {
+        "url": "https://www.youtube.com/watch?v=g7vcuV2_jSM",
+        "title": "Tomahawk 5 video"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=bLzFU57utow",
+        "title": "Tomahawk 6 video"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Switch capacity sets the port budget",
+        "body": "Tomahawk 5 provides 51.2 terabits per second of switching capacity. Dividing that capacity into 100 gigabit per second ports yields a theoretical port budget of 512."
+      },
+      {
+        "title": "Tomahawk 5 bandwidth and design",
+        "body": "Tomahawk 5 provides 51.2 terabits per second of switching capacity and targets 400 Gigabit Ethernet and faster ports. The talk attributes its throughput and efficiency to a monolithic 5 nm design and network-specific physical IP."
+      },
+      {
+        "title": "Tomahawk 6 capacity and radix",
+        "body": "Tomahawk 6 doubles the capacity to 102.4 terabits per second, with 512 ports at 200 gigabits per second. That radix supports large scale-up domains and can reduce the number of tiers and optical links needed for a given cluster."
+      }
+    ]
+  },
+  {
+    "id": "multiplane",
+    "title": "Multiplane fabrics",
+    "label": "Building the fabric",
+    "question": "Why split one fast network adapter across several independent fabrics?",
+    "learned": "I count how much bandwidth remains after a failure. Eight equal, independent links leave seven eighths of raw capacity if exactly one goes down.",
+    "example": "For a full-bandwidth two-tier Clos with k ports per switch, k leaves can each devote k/2 ports to endpoints. The resulting k²/2 endpoint count assumes the remaining ports connect to every spine.",
+    "readings": [
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=bLzFU57utow",
+        "title": "Tomahawk 6 video"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Trade link speed for switch radix",
+        "body": "A 51.2 terabit per second switch chip can provide 512 ports at 100 gigabits per second or 64 ports at 800 gigabits per second. Breaking a fast endpoint interface into lower-speed links supports multiple planes and higher port counts per switch."
+      },
+      {
+        "title": "Two-tier scale-out at high radix",
+        "body": "The Tomahawk 6 discussion says a two-tier network can connect up to 128,000 GPUs with 200-gigabit interfaces, whereas a three-tier design needs more optics, interconnect, latency, and power. The benefit follows from fitting more endpoints and paths behind each high-radix switch."
+      },
+      {
+        "title": "Split links into independent planes",
+        "body": "The paper compares a single-plane three-tier topology with an eight-plane two-tier topology using lower-speed ports. The extra effective switch radix permits a shallower fabric and the separate planes provide physical redundancy.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, figure 1 and section 1"
+      }
+    ]
+  },
+  {
+    "id": "optics",
+    "title": "Optics and power",
+    "label": "Building the fabric",
+    "question": "What changes when the optical engine moves from the faceplate to the switch package?",
+    "learned": "I weigh the power saved on high-speed electrical traces against the operational cost of replacing a failed optical engine.",
+    "example": "A front-panel module is easy to swap. Linear-drive pluggables simplify module electronics but make the electrical channel more demanding. Moving optics closer to the switch shortens that channel.",
+    "readings": [
+      {
+        "url": "https://www.broadcom.com/info/optics/cpo",
+        "title": "Broadcom co-packaged optics (short video, compare against linear-drive pluggable optics)"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=_nQ88kCwqfg",
+        "title": "Networking for AI Scaling"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Move optical engines closer to silicon",
+        "body": "A pluggable transceiver connects at the front panel, while near-package optics place the optical engine on the circuit board. Co-packaged optics place it on the same substrate as the switch chip, changing the electrical path and power tradeoffs."
+      },
+      {
+        "title": "Co-packaged optics and link stability",
+        "body": "Co-packaged optics places optical engines beside the switch silicon and removes retimers and other active components from the link path. The Broadcom speakers describe lower power and potentially fewer link flaps, while noting that large-scale operating evidence is needed."
+      },
+      {
+        "title": "Optics choices at cluster scale",
+        "body": "For longer reaches, the speaker lists pluggable optics, linear-drive pluggables, near-packaged optics, and co-packaged optics. The choice trades integration, power, and serviceability, with external laser sources mentioned as one way to support reliability and field serviceability in a co-packaged design."
+      }
+    ]
+  },
+  {
+    "id": "reliability",
+    "title": "Fabric reliability",
+    "label": "Building the fabric",
+    "question": "How do you find a link that still reports up but quietly slows down a collective?",
+    "learned": "I correlate physical error counters with path-specific loss and completion time. A link can keep forwarding while a fraction of packets need recovery.",
+    "example": "If paths A and B show loss but C stays clean, compare the links they share. Probe the suspect segment, remove it from path selection, then check tail completion time again before returning it to service.",
+    "readings": [
+      {
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "title": "Resilient AI Supercomputer Networking using MRC and SRv6"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=bLzFU57utow",
+        "title": "Tomahawk 6 video"
+      }
+    ],
+    "notes": [
+      {
+        "title": "Use link quality in path selection",
+        "body": "A switch can monitor interface errors and use that information to influence selection among available equal-cost paths. This complements the routing control plane by reacting to a degrading link before relying solely on a complete failure."
+      },
+      {
+        "title": "Link flaps affect GPU cluster performance",
+        "body": "A flapping link reduces effective network performance and can slow a distributed GPU job that depends on communication across the fabric. The speaker says co-packaged optics may improve stability by removing active components such as retimers from the optical path."
+      },
+      {
+        "title": "Fast reroute under link failure",
+        "body": "Tomahawk 6 cognitive routing is described as responding to link failures much faster than standard Ethernet protocols. Faster failure response can limit the period when traffic is disrupted in large fabrics."
+      },
+      {
+        "title": "Probe known physical paths",
+        "body": "With static source routing, a probe can follow the same known path as an equivalent transport packet. The deployment maps failed or lossy links and can avoid paths that traverse them.",
+        "url": "https://cdn.openai.com/pdf/resilient-ai-supercomputer-networking-using-mrc-and-srv6.pdf",
+        "src": "Resilient AI Supercomputer Networking, section 2.4"
+      }
+    ]
+  },
+  {
+    "id": "hyperscale",
+    "title": "Hyperscale networks",
+    "label": "How hyperscalers do it",
+    "question": "How do large operators change capacity and steer demand across a network?",
+    "learned": "I distinguish the physical topology from the paths a controller assigns to traffic. Each changes the capacity available to a workload on a different timescale.",
+    "example": "Google’s Jupiter uses optical circuit switching to reconfigure connectivity inside a datacenter. B4 allocates traffic across a wide-area network. Meta’s FBOSS is an example of the switch software that programs forwarding hardware.",
+    "readings": [
+      {
+        "url": "https://research.google/pubs/jupiter-evolving-transforming-googles-datacenter-network-via-optical-circuit-switches-and-software-defined-networking/",
+        "title": "Jupiter Evolving: optical circuit switches and software-defined networking"
+      },
+      {
+        "url": "https://research.facebook.com/publications/fboss-building-switch-software-at-scale/",
+        "title": "Meta FBOSS: building switch software at scale"
+      }
+    ],
+    "notes": []
+  }
+]

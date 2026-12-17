@@ -1,0 +1,2456 @@
+[
+  {
+    "slug": "hw-0-prop-delay",
+    "title": "Propagation Delay and Bandwidth-Delay Product: Fiber versus Starlink",
+    "number": "Homework 0",
+    "one_liner": "Calculated one-way delay, realistic RTT and bandwidth-delay product for three intercontinental paths over subsea fiber and over laser-linked Starlink, and judged which applications each path supports.",
+    "objective": "Work out propagation delay from medium speed and real route distance, compare terrestrial fiber with satellite laser inter-satellite links, and relate the result to application feasibility and buffering.",
+    "results": [
+      "Three worked scenarios with one-way delay, realistic RTT and BDP for each medium.",
+      "Conclusion that laser-linked satellites can beat long terrestrial fiber routes because light travels about 47% faster in vacuum and routes are straighter, once slant range is included."
+    ],
+    "challenges": [],
+    "equipment": [
+      "Hand calculation (no lab equipment)"
+    ],
+    "skills": [
+      "Propagation delay",
+      "Bandwidth-delay product",
+      "Latency budgeting",
+      "Back-of-envelope analysis"
+    ],
+    "concepts": [
+      "dc-fundamentals",
+      "sdn-wan"
+    ],
+    "learned": [
+      "Light in silica fiber (n about 1.468) travels at roughly 204,000 km/s, about 4.9 microseconds per km, so route length and detour factor dominate latency.",
+      "Bandwidth-delay product tells how much data must be in flight to fill a 1 Gb/s path, so long paths need large windows or buffers."
+    ],
+    "steps": [
+      {
+        "title": "Speed of the medium",
+        "detail": "Fiber: c/n = 299,792 / 1.468 = about 204,190 km/s (4.9 us/km); copper 0.64-0.70 c; free space and ISL lasers at about c (3.33 us/km). Satellite paths must add the up/down slant range and the orbital arc."
+      },
+      {
+        "title": "Scenario 1: Los Angeles to New York",
+        "detail": "Great-circle 3,936 km, fiber route 5,040 km (24.68 ms one way, 55-65 ms RTT measured) versus Starlink about 5,975 km (19.93 ms one way, 39.86 ms RTT); an application is easily feasible.",
+        "verify": "BDP at 1 Gb/s: fiber 7.5 MB, Starlink 6.88 MB"
+      },
+      {
+        "title": "Scenario 2: Australia to Colorado",
+        "detail": "13,407 km great-circle; subsea fiber about 16,700 km (79.83 ms one way, 170-185 ms RTT) versus Starlink about 16,260 km (54.24 ms one way, ~108 ms RTT); a call center is feasible against a 150 ms latency target.",
+        "verify": "BDP: fiber 21.88 MB at 175 ms, Starlink 16.25 MB at 130 ms"
+      },
+      {
+        "title": "Scenario 3: Colorado to Dubai",
+        "detail": "12,484 km straight line; cables about 17,200 km (84.23 ms one way, 190-210 ms RTT) versus Starlink about 15,258 km (50.9 ms one way, ~102 ms RTT, 120-135 ms realistic); real-time audio conferencing is possible.",
+        "verify": "BDP: fiber 24.38 MB at 195 ms, Starlink 16.25 MB at 130 ms"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "src",
+          "x": 12,
+          "y": 50,
+          "label": "Source",
+          "role": "client"
+        },
+        {
+          "id": "fiber",
+          "x": 50,
+          "y": 22,
+          "label": "Subsea / terrestrial fiber",
+          "role": "cloud"
+        },
+        {
+          "id": "sat",
+          "x": 50,
+          "y": 78,
+          "label": "Starlink laser ISL",
+          "role": "cloud"
+        },
+        {
+          "id": "dst",
+          "x": 88,
+          "y": 50,
+          "label": "Destination",
+          "role": "server"
+        }
+      ],
+      "links": [
+        {
+          "a": "src",
+          "b": "fiber",
+          "kind": "wan",
+          "label": "fiber"
+        },
+        {
+          "a": "fiber",
+          "b": "dst",
+          "kind": "wan",
+          "label": "fiber"
+        },
+        {
+          "a": "src",
+          "b": "sat",
+          "kind": "wan",
+          "label": "up-link"
+        },
+        {
+          "a": "sat",
+          "b": "dst",
+          "kind": "wan",
+          "label": "down-link"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-0-review",
+    "title": "BGP Refresher: eBGP, iBGP, ECMP and Multihop Peering",
+    "number": "Lab 0",
+    "one_liner": "Rebuilt a multi-AS BGP lab on rack routers and proved eBGP/iBGP behaviour, next-hop-self, ECMP over two paths, route-origin codes and BGP peering across a router that does not speak BGP.",
+    "objective": "Re-establish the BGP fundamentals later needed for fabric ECMP and auto-configuration: eBGP and iBGP adjacencies, attribute-based path selection, multipath, and how route origin and summarisation show up at the receiving AS.",
+    "results": [
+      "eBGP and iBGP adjacencies established; next-hop-self effect demonstrated with before/after output.",
+      "ECMP verified in the routing table for both a directly connected AS and a remote AS (3+ ASNs in path).",
+      "Origin codes i, ? and suppressed-summary behaviour captured at the receiving AS.",
+      "Multihop eBGP across a BGP-silent router verified."
+    ],
+    "challenges": [
+      "With the full MED policy only the R2 path installed, so ECMP was not visible → temporarily equalised MED while keeping the AS-path policy to show both next hops."
+    ],
+    "equipment": [
+      "Cisco IOS routers (lab rack)"
+    ],
+    "skills": [
+      "BGP",
+      "eBGP/iBGP",
+      "ECMP",
+      "Next-hop-self",
+      "Multihop eBGP",
+      "Route origin attributes",
+      "Cisco IOS"
+    ],
+    "concepts": [
+      "bgp-dc",
+      "ecmp"
+    ],
+    "learned": [
+      "I saw first-hand that without next-hop-self the iBGP route is received but never installed, because the next hop is unreachable.",
+      "BGP is just TCP: multihop eBGP works across R8 once the peering loopbacks are reachable by static routes, so control and data plane are separate questions."
+    ],
+    "steps": [
+      {
+        "title": "Bring up eBGP and iBGP",
+        "detail": "R1 peers eBGP with R2 and R3; R2 and R3 (same AS) run iBGP between loopbacks, with next-hop-self so the iBGP next hop is reachable.",
+        "config": "router bgp 23\n neighbor 3.3.3.3 remote-as 23\n neighbor 3.3.3.3 update-source Loopback0\n neighbor 3.3.3.3 next-hop-self",
+        "verify": "show ip bgp summary  (neighbors Established)"
+      },
+      {
+        "title": "Compare with and without next-hop-self",
+        "detail": "Removed next-hop-self to show the route arrives with a next hop R2 cannot reach, then restored it.",
+        "verify": "show ip bgp x.x.x.x  (next hop 3.3.3.3 neighbor address vs unreachable)"
+      },
+      {
+        "title": "ECMP to a neighbouring and a remote AS",
+        "detail": "Enabled maximum-paths 2 on R1; with equal attributes both R2 and R3 paths install, for the adjacent AS23 and for a remote prefix with AS path '23 4567 ...'.",
+        "config": "router bgp 1\n maximum-paths 2",
+        "verify": "show ip route 9.9.9.9  (two next hops: 192.168.12.2 and 192.168.13.3)"
+      },
+      {
+        "title": "Inspect origin code per advertisement method",
+        "detail": "Advertised the same kind of prefix via network, redistribution and summary and compared the receiving AS: network gives origin i, redistribution gives ?, and summary suppresses the member routes (s).",
+        "verify": "show ip bgp  (origin i / ? / s flags at the receiver)"
+      },
+      {
+        "title": "Peer across a non-BGP router",
+        "detail": "R5 and R9 peer eBGP multihop across R8, with static routes for the peering loopbacks (5.5.5.5, 9.9.9.9) so the session comes up and routes reach the FIB.",
+        "config": "ip route 9.9.9.9 255.255.255.255 <R8-side next hop>\nneighbor 9.9.9.9 ebgp-multihop 2",
+        "verify": "show ip bgp summary"
+      },
+      {
+        "title": "Extra credit: ECMP with policy in place",
+        "detail": "MED normally made R2 preferred; temporarily removing the MED difference (keeping the AS-path policy) let both next hops install.",
+        "verify": "show ip route 9.9.9.9"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "r1",
+          "x": 50,
+          "y": 10,
+          "label": "R1",
+          "role": "router"
+        },
+        {
+          "id": "r2",
+          "x": 28,
+          "y": 32,
+          "label": "R2",
+          "role": "router"
+        },
+        {
+          "id": "r3",
+          "x": 72,
+          "y": 32,
+          "label": "R3",
+          "role": "router"
+        },
+        {
+          "id": "as4567",
+          "x": 50,
+          "y": 52,
+          "label": "R4-R7",
+          "role": "router"
+        },
+        {
+          "id": "r8",
+          "x": 50,
+          "y": 68,
+          "label": "R8",
+          "role": "router"
+        },
+        {
+          "id": "r9",
+          "x": 50,
+          "y": 86,
+          "label": "R9",
+          "role": "router"
+        }
+      ],
+      "links": [
+        {
+          "a": "r1",
+          "b": "r2",
+          "kind": "wan",
+          "label": "eBGP"
+        },
+        {
+          "a": "r1",
+          "b": "r3",
+          "kind": "wan",
+          "label": "eBGP"
+        },
+        {
+          "a": "r2",
+          "b": "r3",
+          "kind": "peer",
+          "label": "iBGP via lo"
+        },
+        {
+          "a": "r2",
+          "b": "as4567",
+          "kind": "wan",
+          "label": "eBGP"
+        },
+        {
+          "a": "r3",
+          "b": "as4567",
+          "kind": "wan",
+          "label": "eBGP"
+        },
+        {
+          "a": "as4567",
+          "b": "r8",
+          "kind": "wan",
+          "label": "IP only"
+        },
+        {
+          "a": "r8",
+          "b": "r9",
+          "kind": "wan",
+          "label": "IP only"
+        },
+        {
+          "a": "as4567",
+          "b": "r9",
+          "kind": "virtual",
+          "label": "multihop eBGP (R5-R9)"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-1-switching",
+    "title": "Switching Part 1: Trunks, EtherChannel and Spanning Tree (Rapid-PVST and MST)",
+    "number": "Lab 1",
+    "one_liner": "Configured and manipulated Layer-2 switching on four Arista switches in a port-channel mesh: 802.1Q trunking, native VLANs, Rapid-PVST root placement, MST regions with load-sharing by instance, and error-disable recovery.",
+    "objective": "Build the Layer-2 foundation of the course on a four-switch mesh: trunking, frame tagging and native VLAN behaviour, link aggregation, Rapid-PVST and MST tuning, and port protection features.",
+    "results": [
+      "Trunks, port-channels, Rapid-PVST and MST verified with show output on all four switches.",
+      "MST instances rooted on different switches so VLAN groups use different forwarding links.",
+      "Cost changes moved root ports exactly as predicted."
+    ],
+    "challenges": [],
+    "equipment": [
+      "Arista DCS-7050QX-32S (EOS 4.28)"
+    ],
+    "skills": [
+      "802.1Q trunking",
+      "Native VLAN",
+      "EtherChannel",
+      "Rapid-PVST",
+      "MSTP",
+      "Arista EOS",
+      "errdisable recovery"
+    ],
+    "concepts": [
+      "switching",
+      "stp"
+    ],
+    "learned": [
+      "I changed MST port costs to move root and alternate ports per instance and read the result from show spanning-tree mst, so I can steer traffic per VLAN group.",
+      "Native VLAN mismatches silently leak traffic between VLANs; I proved tagged versus untagged behaviour on a trunk."
+    ],
+    "steps": [
+      {
+        "title": "Trunks and tagging",
+        "detail": "All inter-switch links as 802.1Q trunks (Arista trunks do not negotiate, so no DTP); explained why dot1q is the right tagging protocol versus ISL and showed untagged native-VLAN traffic.",
+        "config": "interface Ethernet1\n switchport mode trunk",
+        "verify": "show interfaces trunk  (Et1-3, Et7/x, Et8/x trunking, native VLAN 1)"
+      },
+      {
+        "title": "Port-channels between the switches",
+        "detail": "Built a six-link port-channel mesh (Po1-Po6) as the inter-switch fabric.",
+        "verify": "show spanning-tree  (Po1..Po6 in the tree)"
+      },
+      {
+        "title": "Rapid-PVST root placement and timers",
+        "detail": "SW1 root for VLAN 31 and SW2 for VLAN 32; changed hello/forward-delay/max-age and observed root re-election when Po2 was shut.",
+        "config": "spanning-tree hello-time 3000\nspanning-tree forward-time 20\nspanning-tree max-age 10",
+        "verify": "show spanning-tree vlan 31  (Hello 3.000 Max Age 10 Forward Delay 20)"
+      },
+      {
+        "title": "MST region",
+        "detail": "One region, MST1 for VLANs 30-34 rooted on SW1 and MST2 for VLANs 35-39 rooted on SW4, so each instance forwards on different links.",
+        "verify": "show spanning-tree mst configuration  (Region-3: 0=1-29,40-4094; 1=30-34; 2=35-39)"
+      },
+      {
+        "title": "Force a topology change with port cost",
+        "detail": "Raised MST1 cost on SW2 Po1/Po4 (50000) and SW3 Po2 (120000); root ports moved and the old ones went alternate/discarding.",
+        "config": "interface Port-Channel1\n spanning-tree mst 1 cost 50000",
+        "verify": "show spanning-tree mst 1  (Po1 alternate discarding 50000, Po5 root forwarding)"
+      },
+      {
+        "title": "Untagged VLAN and port protection",
+        "detail": "Made VLAN 35 the native (untagged) VLAN on the SW1-SW2 trunk; enabled error-disable auto-recovery (120 s) for BPDU guard, port-security and port-channel guard; discussed PortFast and CAM ageing.",
+        "config": "interface Port-Channel1\n switchport trunk native vlan 35\nerrdisable recovery cause bpduguard\nerrdisable recovery interval 120"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "sw1",
+          "x": 25,
+          "y": 15,
+          "label": "SW1",
+          "role": "core"
+        },
+        {
+          "id": "sw2",
+          "x": 75,
+          "y": 15,
+          "label": "SW2",
+          "role": "core"
+        },
+        {
+          "id": "sw3",
+          "x": 25,
+          "y": 60,
+          "label": "SW3",
+          "role": "access"
+        },
+        {
+          "id": "sw4",
+          "x": 75,
+          "y": 60,
+          "label": "SW4",
+          "role": "access"
+        },
+        {
+          "id": "host",
+          "x": 75,
+          "y": 88,
+          "label": "Hosts",
+          "role": "host"
+        }
+      ],
+      "links": [
+        {
+          "a": "sw1",
+          "b": "sw2",
+          "kind": "peer",
+          "label": "Po1"
+        },
+        {
+          "a": "sw1",
+          "b": "sw3",
+          "kind": "peer",
+          "label": "Po2"
+        },
+        {
+          "a": "sw1",
+          "b": "sw4",
+          "kind": "peer",
+          "label": "Po3"
+        },
+        {
+          "a": "sw2",
+          "b": "sw3",
+          "kind": "peer",
+          "label": "Po4"
+        },
+        {
+          "a": "sw2",
+          "b": "sw4",
+          "kind": "peer",
+          "label": "Po5"
+        },
+        {
+          "a": "sw3",
+          "b": "sw4",
+          "kind": "peer",
+          "label": "Po6"
+        },
+        {
+          "a": "sw4",
+          "b": "host",
+          "kind": "access",
+          "label": "Et7/x, Et8/x edge"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hw-1-clos",
+    "title": "Non-Blocking Clos Design for 150 Hosts from 8-Port Switches",
+    "number": "Homework 1",
+    "one_liner": "Designed a non-blocking multi-stage Clos network for 150 servers using only 8-port switches, deriving the number of levels and a per-switch port allocation, and drawing the blocks, pods and core groups.",
+    "objective": "Interconnect 150 servers in non-blocking form with 8-port switches, assuming intelligent ECMP, and present the topology.",
+    "results": [
+      "Worked design for 150 hosts with block/pod/core-group diagrams and the supporting formula."
+    ],
+    "challenges": [],
+    "equipment": [
+      "Design exercise (no lab equipment)"
+    ],
+    "skills": [
+      "Clos / fat-tree design",
+      "Oversubscription",
+      "Capacity planning"
+    ],
+    "concepts": [
+      "clos-fabric",
+      "dc-fundamentals",
+      "ecmp"
+    ],
+    "learned": [
+      "For k-port switches a non-blocking folded Clos with L levels supports 2 x (k/2)^L hosts, so 8-port switches give 32, 128 and 512 hosts for 2, 3 and 4 levels and 150 hosts need four levels.",
+      "Non-blocking means half of each switch's ports face down and half face up, so every host can send at line rate regardless of traffic pattern."
+    ],
+    "steps": [
+      {
+        "title": "Derive the number of levels",
+        "detail": "N_max = 2 x (k/2)^L with k = 8 gives 32 (L=2), 128 (L=3), 512 (L=4) hosts; 150 hosts therefore need four levels."
+      },
+      {
+        "title": "Port allocation per switch",
+        "detail": "Non-blocking (1:1) means k/2 = 4 ports down and 4 ports up per switch."
+      },
+      {
+        "title": "Compose blocks and pods",
+        "detail": "Pods of 15 hosts with four aggregation and four edge switches; blocks of four pods (60 hosts) or two pods (30) with 16 spines; blocks A and B at 60 and C at 30 give 150 hosts."
+      },
+      {
+        "title": "Connect to the core",
+        "detail": "Four core groups of 16 switches connect the three blocks (64 links per large block, 32 for the small one)."
+      },
+      {
+        "title": "Argue non-blocking",
+        "detail": "With strict one-to-one port counts every traffic pattern can be assigned paths without two connections competing for the same link direction."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "core",
+          "x": 50,
+          "y": 8,
+          "label": "Core groups",
+          "role": "core"
+        },
+        {
+          "id": "blk",
+          "x": 50,
+          "y": 32,
+          "label": "Block spines",
+          "role": "spine"
+        },
+        {
+          "id": "agg",
+          "x": 50,
+          "y": 55,
+          "label": "Pod aggregation",
+          "role": "spine"
+        },
+        {
+          "id": "edge",
+          "x": 50,
+          "y": 76,
+          "label": "Pod edge",
+          "role": "leaf"
+        },
+        {
+          "id": "host",
+          "x": 50,
+          "y": 93,
+          "label": "Hosts",
+          "role": "host"
+        }
+      ],
+      "links": [
+        {
+          "a": "core",
+          "b": "blk",
+          "kind": "uplink",
+          "label": "64 links per block (32 for C)"
+        },
+        {
+          "a": "blk",
+          "b": "agg",
+          "kind": "uplink",
+          "label": "64 links at each lower boundary"
+        },
+        {
+          "a": "agg",
+          "b": "edge",
+          "kind": "uplink",
+          "label": "4 x 4 full mesh"
+        },
+        {
+          "a": "edge",
+          "b": "host",
+          "kind": "access",
+          "label": "4 hosts per edge"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-2-mlag",
+    "title": "Port-Channels, MLAG and vPC: Hashing, Split-Brain and Failure Behaviour",
+    "number": "Lab 2",
+    "one_liner": "Built Arista MLAG and Cisco Nexus vPC pairs, tuned LACP hashing with iperf3, and deliberately caused peer-link and member failures, reading syslog and packet captures to explain exactly how each platform reacts.",
+    "objective": "Configure EtherChannel hashing and validate it with iperf3, then build MLAG (and the Nexus vPC equivalent), study how STP interacts with it, and observe split-brain and failure scenarios with show commands, logs and tcpdump.",
+    "results": [
+      "MLAG pair Active/Connected with consistent config; STP behaviour documented for three root placements.",
+      "Peer-link failure impact measured from logs: ~35 s peer-link down, ~62 s on the downstream bundle with an extra flap during renegotiation.",
+      "Same scenario repeated with vPC, demonstrating dual-active detection and recovery."
+    ],
+    "challenges": [
+      "config-sanity showed a global inconsistency when VLAN 40 existed on only one MLAG peer → added/removed it so both agree and re-checked."
+    ],
+    "equipment": [
+      "Arista DCS-7050QX-32S",
+      "Cisco Nexus (vPC)",
+      "VMware ESXi hosts with Ubuntu VMs (iperf3)"
+    ],
+    "skills": [
+      "MLAG",
+      "vPC",
+      "LACP",
+      "Hashing",
+      "Split-brain",
+      "STP interaction",
+      "iperf3",
+      "tcpdump",
+      "Arista EOS",
+      "NX-OS"
+    ],
+    "concepts": [
+      "mlag",
+      "switching",
+      "stp"
+    ],
+    "learned": [
+      "I pulled the MLAG peer-link and watched the pair fall back to spanning tree, measuring about 35 s of peer-link loss and about 62 s of impact on the downstream bundle.",
+      "Hash fields decide whether a link bundle is used well: IP-pair and L4-port hashing spread iperf3 flows that a single-flow test leaves on one link."
+    ],
+    "steps": [
+      {
+        "title": "Port-channel and hashing tests",
+        "detail": "Built 4-member LACP bundles, switched hash fields (source/destination IP, then L4 destination port) and generated iperf3/UDP flows between two VMs; limiting links to 50 Mb/s made the effect of balancing visible.",
+        "config": "port-channel load-balance trident fields ip destination-port",
+        "verify": "iperf3 to three targets: ~150 Mb/s total across links throttled to 50 Mb/s each"
+      },
+      {
+        "title": "MLAG peer-link and domain",
+        "detail": "Peer-link Po1 on a dedicated VLAN 4094 trunk group with an SVI /31 for the control channel; MLAG domain, peer address, reload delays.",
+        "config": "mlag configuration\n domain-id MLAG-DOMAIN-1\n local-interface Vlan4094\n peer-address 10.255.255.1\n peer-link Port-Channel1\n reload-delay mlag 300",
+        "verify": "show mlag detail  (state Active / primary on ASW6, secondary on ASW8, peer-config consistent)"
+      },
+      {
+        "title": "MLAG ports to the client switch",
+        "detail": "Same Po20 with mlag 20 on both peers; ASW7 sees one four-plus-four-link LACP bundle. A second MLAG (Po2, mlag 2) was added on separate links.",
+        "config": "interface Port-Channel20\n switchport mode trunk\n mlag 20",
+        "verify": "show mlag config-sanity  (caught a VLAN 40 mismatch, cleared after fixing)"
+      },
+      {
+        "title": "Spanning tree with MLAG",
+        "detail": "Read the STP view for three cases: client is root, cost changed on only one peer (both follow the primary), and MLAG pair as root (priority 4096).",
+        "config": "spanning-tree mst 0 priority 4096",
+        "verify": "show spanning-tree root"
+      },
+      {
+        "title": "Failure test 1: pull the peer-link",
+        "detail": "Removing the peer-link optic dropped Po1, deactivated MLAG, handed control back to STP; tcpdump on VLAN 4094 showed the TCP session reset and UDP heartbeat probes every 4 s, then a bulk state resync after recovery.",
+        "verify": "syslog: MLAG-3-STATE_INACTIVE_PEER_LINK_NOT_PRESENT ... MLAG-6-STATE_SECONDARY (ASW6 came back as secondary)"
+      },
+      {
+        "title": "Failure test 2: shut the shared port-channel",
+        "detail": "Shutting Po20 on the client side affected only that bundle (~31 s); the peer-link session ran uninterrupted and STP was not involved.",
+        "verify": "syslog: LAG MEMBER_REMOVED ... MLAG-6-INTF_ACTIVE"
+      },
+      {
+        "title": "Rebuild with Cisco vPC",
+        "detail": "Same design on Nexus: vPC domain with role priorities, routed keepalive link, 3-member peer-link, vPC 20 and a second vPC 2. Pulling the peer path produced dual-active (both switches primary) which healed on reconvergence.",
+        "config": "vpc domain 1\n role priority 10\n peer-keepalive destination <peer> source <local> vrf default\n auto-recovery",
+        "verify": "show vpc / show vpc role / show spanning-tree  (second bundle: Po2 root FWD, Po20 Altn BLK)"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "asw6",
+          "x": 28,
+          "y": 20,
+          "label": "ASW6",
+          "role": "leaf"
+        },
+        {
+          "id": "asw8",
+          "x": 72,
+          "y": 20,
+          "label": "ASW8",
+          "role": "leaf"
+        },
+        {
+          "id": "asw7",
+          "x": 50,
+          "y": 60,
+          "label": "ASW7",
+          "role": "access"
+        },
+        {
+          "id": "esxi1",
+          "x": 15,
+          "y": 88,
+          "label": "ESXi 1 VM",
+          "role": "vm"
+        },
+        {
+          "id": "esxi4",
+          "x": 50,
+          "y": 88,
+          "label": "ESXi 4 VM",
+          "role": "vm"
+        },
+        {
+          "id": "n18",
+          "x": 84,
+          "y": 48,
+          "label": "Nexus vPC-A",
+          "role": "leaf"
+        },
+        {
+          "id": "n19",
+          "x": 96,
+          "y": 48,
+          "label": "Nexus vPC-B",
+          "role": "leaf"
+        },
+        {
+          "id": "n20",
+          "x": 90,
+          "y": 80,
+          "label": "Nexus client",
+          "role": "access"
+        }
+      ],
+      "links": [
+        {
+          "a": "asw6",
+          "b": "asw8",
+          "kind": "peer",
+          "label": "Po1 peer-link (4 members)"
+        },
+        {
+          "a": "asw6",
+          "b": "asw7",
+          "kind": "uplink",
+          "label": "Po20 / MLAG 20"
+        },
+        {
+          "a": "asw8",
+          "b": "asw7",
+          "kind": "uplink",
+          "label": "Po20 / MLAG 20"
+        },
+        {
+          "a": "asw6",
+          "b": "esxi1",
+          "kind": "access",
+          "label": "access"
+        },
+        {
+          "a": "asw8",
+          "b": "esxi4",
+          "kind": "access",
+          "label": "access"
+        },
+        {
+          "a": "n18",
+          "b": "n19",
+          "kind": "peer",
+          "label": "vPC peer-link Po1"
+        },
+        {
+          "a": "n18",
+          "b": "n20",
+          "kind": "uplink",
+          "label": "vPC 20"
+        },
+        {
+          "a": "n19",
+          "b": "n20",
+          "kind": "uplink",
+          "label": "vPC 20"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-3-fhrp",
+    "title": "First-Hop Redundancy: HSRP, VRRP, GLBP and Server Load Balancing",
+    "number": "Lab 3",
+    "one_liner": "Built four-router first-hop redundancy over two VLANs and migrated it from HSRP to VRRP to GLBP, adding tracking, timers, authentication and load balancing, then layered FTP server load balancing on top.",
+    "objective": "Provide gateway redundancy and load sharing for two VLANs using HSRP, VRRP and GLBP across four routers with OSPF to an ISP, then add weighted server load balancing for FTP.",
+    "results": [
+      "HSRP, VRRP and GLBP each demonstrated with failover and load sharing across all four routers.",
+      "HSRP-to-VRRP migration measured at 6 lost pings.",
+      "Weighted FTP load balancing measured with a script against the 30/50/20 targets."
+    ],
+    "challenges": [
+      "The lab's SLB feature was not available on the lab platforms → implemented the same behaviour with rotary NAT and per-server IP aliases on ESXi, and noted the substitution in the report.",
+      "Two routers briefly showed as Active while MD5 keys were being applied one router at a time → expected until all four match; documented."
+    ],
+    "equipment": [
+      "Cisco IOS routers (3825-class)",
+      "Cisco Catalyst switches",
+      "VMware ESXi hosts (client and FTP server VMs)"
+    ],
+    "skills": [
+      "HSRP",
+      "VRRP",
+      "GLBP",
+      "Object tracking",
+      "OSPF",
+      "Rotary NAT",
+      "Cisco IOS",
+      "ESXi networking"
+    ],
+    "concepts": [
+      "fhrp",
+      "slb"
+    ],
+    "learned": [
+      "I migrated HSRP to VRRP with a measured downtime of about 6 lost pings by moving standby routers first and the active routers last.",
+      "GLBP tracking decrements a weight with lower/upper thresholds, which is a different failover model from priority decrement in HSRP and VRRP."
+    ],
+    "steps": [
+      {
+        "title": "Addressing, VLANs and OSPF",
+        "detail": "Two VLANs (192.168.10.0/24 and 192.168.20.0/24) with router sub-interfaces, OSPF toward the ISP, static host routes to the ISP loopbacks 8.8.8.8 and 8.8.4.4.",
+        "verify": "traceroute 8.8.8.8 from a client"
+      },
+      {
+        "title": "HSRP with load sharing",
+        "detail": "Three groups per VLAN (virtual IPs .1, .254, .253) with priorities 160/120/80/40 rotated across R4, R9, R5, R8 so each router is active for a group; hello/hold 1/3 s and MD5 authentication.",
+        "config": "interface FastEthernet1/0.10\n standby 11 ip 192.168.10.254\n standby 11 priority 120\n standby 11 timers 1 3\n standby 11 preempt delay minimum 20\n standby 11 authentication md5 key-string <KEY>",
+        "verify": "show standby brief  (traceroute first hop R4 for 8.8.8.8, R9 for 8.8.4.4)"
+      },
+      {
+        "title": "Interface tracking",
+        "detail": "Tracked line-protocol and ip-routing of the uplink interfaces with decrement 25 and a 20 s preempt delay so a failed uplink hands the group to the next router and returns when it recovers.",
+        "config": "track 1 interface Serial0/2/0 line-protocol\ninterface FastEthernet1/0.10\n standby 10 track 1 decrement 25",
+        "verify": "shut uplink -> standby becomes active after delay"
+      },
+      {
+        "title": "Migrate HSRP to VRRP",
+        "detail": "Phase 1 moved non-active routers to VRRP (interim masters), phase 2 moved the active routers last; added 10 s advertisements with timer learning, MD5 and tracking.",
+        "config": "vrrp 10 ip 192.168.10.1\nvrrp 10 priority 160\nvrrp 10 preempt delay minimum 20\nvrrp 10 track 1 decrement 25",
+        "verify": "migration downtime: 6 lost pings (2 + 4)"
+      },
+      {
+        "title": "GLBP",
+        "detail": "AVG elected by priority (R4 160, R9 140) with weighted load balancing, 1/3 s timers, authentication, weighting thresholds (lower 100 / upper 115) with tracking, redirect/timeout timers 40/640 s so a failed AVF's MAC is still handed out for 40 s.",
+        "config": "glbp 10 ip 192.168.10.1\nglbp 10 load-balancing weighted\nglbp 10 weighting 120 lower 100 upper 115\nglbp 10 weighting track 1 decrement 25\nglbp 10 timers redirect 40 640",
+        "verify": "show glbp brief"
+      },
+      {
+        "title": "Server load balancing for FTP",
+        "detail": "Three FTP VMs on one ESXi host given 3/5/2 IP aliases to realise 30/50/20 weighting with rotary NAT on a router; a Python test script reported per-server hits.",
+        "verify": "test script: hits per server vs expected 30%/50%/20%"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "isp",
+          "x": 50,
+          "y": 8,
+          "label": "ISP",
+          "role": "cloud"
+        },
+        {
+          "id": "r4",
+          "x": 15,
+          "y": 35,
+          "label": "R4",
+          "role": "router"
+        },
+        {
+          "id": "r9",
+          "x": 38,
+          "y": 35,
+          "label": "R9",
+          "role": "router"
+        },
+        {
+          "id": "r5",
+          "x": 62,
+          "y": 35,
+          "label": "R5",
+          "role": "router"
+        },
+        {
+          "id": "r8",
+          "x": 85,
+          "y": 35,
+          "label": "R8",
+          "role": "router"
+        },
+        {
+          "id": "sw",
+          "x": 50,
+          "y": 62,
+          "label": "Switches",
+          "role": "access"
+        },
+        {
+          "id": "pcs",
+          "x": 30,
+          "y": 88,
+          "label": "Clients",
+          "role": "host"
+        },
+        {
+          "id": "ftp",
+          "x": 72,
+          "y": 88,
+          "label": "FTP servers",
+          "role": "server"
+        }
+      ],
+      "links": [
+        {
+          "a": "isp",
+          "b": "r4",
+          "kind": "wan",
+          "label": "172.16.1.0/24"
+        },
+        {
+          "a": "isp",
+          "b": "r9",
+          "kind": "wan",
+          "label": "172.16.1.0/24"
+        },
+        {
+          "a": "isp",
+          "b": "r5",
+          "kind": "wan",
+          "label": "172.16.1.0/24"
+        },
+        {
+          "a": "isp",
+          "b": "r8",
+          "kind": "wan",
+          "label": "172.16.1.0/24"
+        },
+        {
+          "a": "r4",
+          "b": "sw",
+          "kind": "access",
+          "label": "VLAN 10/20 trunk"
+        },
+        {
+          "a": "r9",
+          "b": "sw",
+          "kind": "access",
+          "label": "VLAN 10/20 trunk"
+        },
+        {
+          "a": "r5",
+          "b": "sw",
+          "kind": "access",
+          "label": "VLAN 10/20 trunk"
+        },
+        {
+          "a": "r8",
+          "b": "sw",
+          "kind": "access",
+          "label": "VLAN 10/20 trunk"
+        },
+        {
+          "a": "sw",
+          "b": "pcs",
+          "kind": "access",
+          "label": "access"
+        },
+        {
+          "a": "sw",
+          "b": "ftp",
+          "kind": "access",
+          "label": "access"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hw-1-5-gns",
+    "title": "MPLS VPN in GNS3: VRFs, RD/RT, a BGP-Free Core and Wireshark Proof of Separation",
+    "number": "Homework 1.5 (GNS)",
+    "one_liner": "Rebuilt a PacketLife MPLS VPN in GNS3 with two customers and proved with Wireshark that traffic is separated by VPN labels, RDs and route targets while the provider core runs no BGP.",
+    "objective": "Build an MPLS L3VPN and show evidence of VPNv4 routes exchanged, data separation between customers, the label stack across the core and a plain-language explanation of RD/RT, BGP-free core, VRFs and import/export.",
+    "results": [
+      "VPNv4 routes (six prefixes) exchanged between PE1 and PE2 with the correct RD, RT and labels.",
+      "Ping and traceroute evidence of per-customer isolation; captures at each hop of the label stack including PHP."
+    ],
+    "challenges": [
+      "CDP duplex mismatch warnings → forced full duplex at both ends and saved the configuration.",
+      "Failed pings alone do not locate where traffic is dropped → added RT import analysis and captures to explain the isolation."
+    ],
+    "equipment": [
+      "GNS3 with Cisco c7200 (Dynamips), IOS 15.2(4)M7",
+      "Wireshark"
+    ],
+    "skills": [
+      "MPLS L3VPN",
+      "VRF, RD, RT",
+      "MP-BGP VPNv4",
+      "LDP",
+      "GNS3",
+      "Wireshark"
+    ],
+    "concepts": [
+      "mpls-vpn",
+      "bgp-dc"
+    ],
+    "learned": [
+      "The P routers forward only on the outer LDP label and never see customer routes; the inner label from MP-BGP selects the customer VRF at the egress PE.",
+      "RD only keeps overlapping prefixes unique; route targets decide which VRF imports them, so they are the policy that separates customers."
+    ],
+    "steps": [
+      {
+        "title": "Underlay",
+        "detail": "OSPF among P1, P2, PE1, PE2 for loopbacks; MPLS and LDP on all core interfaces.",
+        "verify": "LDP sessions operational; P1/P2 have no BGP"
+      },
+      {
+        "title": "VRFs per customer",
+        "detail": "Customer_A RD/RT 65000:1 and Customer_B 65000:2 on both PEs; per-VRF OSPF to the CEs.",
+        "config": "ip vrf Customer_A\n rd 65000:1\n route-target both 65000:1"
+      },
+      {
+        "title": "MP-BGP VPNv4 between PEs",
+        "detail": "Session PE1-PE2 with extended communities; redistribute per-VRF OSPF into BGP so each site learns the remote site.",
+        "config": "router bgp 65000\n address-family vpnv4\n  neighbor 10.0.0.4 activate\n  neighbor 10.0.0.4 send-community extended",
+        "verify": "show bgp vpnv4 unicast all  (RD 65000:1, next hop 10.0.0.4, RT 65000:1, label 23)"
+      },
+      {
+        "title": "Prove customer separation",
+        "detail": "CE1A reaches CE2A (5/5) but not Customer B's prefix (0/5), and the same in reverse; traceroute shows labels 21/24."
+      },
+      {
+        "title": "Wireshark: data plane",
+        "detail": "Captures on the PE1-P1 link show label stack: outer LDP label 21 (S=0) and inner VPN label 23 (S=1) for Customer A, label 26 for Customer B; P2 pops the outer label (PHP) so PE2 receives only the VPN label."
+      },
+      {
+        "title": "Wireshark: control plane",
+        "detail": "A BGP UPDATE shows MP_REACH_NLRI with RD 65000:1, next hop 10.0.0.4, route target 65000:1 and the label inside the NLRI."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "p1",
+          "x": 35,
+          "y": 10,
+          "label": "P1",
+          "role": "core"
+        },
+        {
+          "id": "p2",
+          "x": 65,
+          "y": 10,
+          "label": "P2",
+          "role": "core"
+        },
+        {
+          "id": "pe1",
+          "x": 20,
+          "y": 38,
+          "label": "PE1",
+          "role": "router"
+        },
+        {
+          "id": "pe2",
+          "x": 80,
+          "y": 38,
+          "label": "PE2",
+          "role": "router"
+        },
+        {
+          "id": "ce1a",
+          "x": 8,
+          "y": 72,
+          "label": "CE1A",
+          "role": "router"
+        },
+        {
+          "id": "ce1b",
+          "x": 32,
+          "y": 72,
+          "label": "CE1B",
+          "role": "router"
+        },
+        {
+          "id": "ce2a",
+          "x": 68,
+          "y": 72,
+          "label": "CE2A",
+          "role": "router"
+        },
+        {
+          "id": "ce2b",
+          "x": 92,
+          "y": 72,
+          "label": "CE2B",
+          "role": "router"
+        }
+      ],
+      "links": [
+        {
+          "a": "p1",
+          "b": "p2",
+          "kind": "peer",
+          "label": "10.0.9.0/30"
+        },
+        {
+          "a": "pe1",
+          "b": "p1",
+          "kind": "uplink",
+          "label": "10.0.9.4/30"
+        },
+        {
+          "a": "pe2",
+          "b": "p2",
+          "kind": "uplink",
+          "label": "10.0.9.8/30"
+        },
+        {
+          "a": "pe1",
+          "b": "pe2",
+          "kind": "virtual",
+          "label": "MP-BGP VPNv4"
+        },
+        {
+          "a": "pe1",
+          "b": "ce1a",
+          "kind": "access",
+          "label": "10.0.1.0/30"
+        },
+        {
+          "a": "pe1",
+          "b": "ce1b",
+          "kind": "access",
+          "label": "10.0.1.4/30"
+        },
+        {
+          "a": "pe2",
+          "b": "ce2a",
+          "kind": "access",
+          "label": "10.0.2.0/30"
+        },
+        {
+          "a": "pe2",
+          "b": "ce2b",
+          "kind": "access",
+          "label": "10.0.2.4/30"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hw-1-5-fb-clos",
+    "title": "Facebook Data Center Fabric: Pods and Spine Planes",
+    "number": "Homework 1.5 (FB)",
+    "one_liner": "Explained the Facebook fabric in plain terms (rack ToRs, four fabric switches per pod, four independent spine planes) and traced a cross-pod ping through it.",
+    "objective": "Summarise the Facebook data-center fabric specification: its terminology (layer versus plane), the pod as the building block, and how pods reach each other through spine planes.",
+    "results": [
+      "Plain-language summary with a worked cross-pod path."
+    ],
+    "challenges": [],
+    "equipment": [
+      "Reading and diagram exercise (no lab equipment)"
+    ],
+    "skills": [
+      "Clos / fat-tree",
+      "Data-center fabric design",
+      "Failure domains"
+    ],
+    "concepts": [
+      "clos-fabric",
+      "dc-fundamentals",
+      "ecmp"
+    ],
+    "learned": [
+      "A plane is a parallel independent path through the stages; making each plane its own failure domain lets a whole plane be taken out of service without production impact.",
+      "In a pod every ToR has four uplinks (one per fabric switch), so a server has four equal-cost ways out."
+    ],
+    "steps": [
+      {
+        "title": "Define the vocabulary",
+        "detail": "A layer is a vertical stage of the Clos (spine, aggregation); a plane is a parallel independent path through one or more stages."
+      },
+      {
+        "title": "Describe the pod",
+        "detail": "A pod has 48 ToR switches and 4 fabric switches; each ToR connects to every fabric switch of its pod, which makes the pod a single unit of replication."
+      },
+      {
+        "title": "Describe the planes",
+        "detail": "Each fabric switch belongs to one of four spine planes; each plane is an independent failure domain that can be drained without impact."
+      },
+      {
+        "title": "Trace a ping",
+        "detail": "Server A (pod 1) -> ToR-A -> FS1 (pod 1) -> spine S17 in plane 1 -> FS1 (pod 20) -> ToR-B -> Server B."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "spine",
+          "x": 50,
+          "y": 10,
+          "label": "Spine planes",
+          "role": "spine"
+        },
+        {
+          "id": "fs1",
+          "x": 25,
+          "y": 40,
+          "label": "Pod 1 fabric",
+          "role": "leaf"
+        },
+        {
+          "id": "fs20",
+          "x": 75,
+          "y": 40,
+          "label": "Pod 20 fabric",
+          "role": "leaf"
+        },
+        {
+          "id": "tor1",
+          "x": 25,
+          "y": 65,
+          "label": "ToR (pod 1)",
+          "role": "leaf"
+        },
+        {
+          "id": "tor20",
+          "x": 75,
+          "y": 65,
+          "label": "ToR (pod 20)",
+          "role": "leaf"
+        },
+        {
+          "id": "srva",
+          "x": 25,
+          "y": 90,
+          "label": "Server A",
+          "role": "server"
+        },
+        {
+          "id": "srvb",
+          "x": 75,
+          "y": 90,
+          "label": "Server B",
+          "role": "server"
+        }
+      ],
+      "links": [
+        {
+          "a": "spine",
+          "b": "fs1",
+          "kind": "uplink",
+          "label": "plane 1"
+        },
+        {
+          "a": "spine",
+          "b": "fs20",
+          "kind": "uplink",
+          "label": "plane 1"
+        },
+        {
+          "a": "fs1",
+          "b": "tor1",
+          "kind": "uplink",
+          "label": "4 uplinks per ToR"
+        },
+        {
+          "a": "fs20",
+          "b": "tor20",
+          "kind": "uplink",
+          "label": ""
+        },
+        {
+          "a": "tor1",
+          "b": "srva",
+          "kind": "access",
+          "label": ""
+        },
+        {
+          "a": "tor20",
+          "b": "srvb",
+          "kind": "access",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-4-bgp-lb",
+    "title": "BGP Load Balancing and a Fat-Tree eBGP Design",
+    "number": "Lab 4",
+    "one_liner": "BGP load sharing (loopback peering, maximum-paths, AS-path prepending, weight and local preference in multihomed designs), ending in a fat-tree datacenter design where iBGP runs over OSPF without route reflectors.",
+    "draft": true,
+    "objective": "Work through five BGP load-sharing scenarios (loopback peering over two links, dual-homing, prepending and weight/local-preference for multihoming) and then design a high-availability fat-tree style data center with eBGP toward the neighbors and iBGP over an IGP inside the AS.",
+    "results": [],
+    "challenges": [],
+    "equipment": [
+      "Cisco IOS routers (GNS3 or lab rack, per handout)"
+    ],
+    "skills": [
+      "BGP",
+      "ECMP",
+      "AS-path prepending",
+      "Local preference",
+      "Route policy"
+    ],
+    "concepts": [
+      "bgp-dc",
+      "clos-fabric",
+      "ecmp"
+    ],
+    "learned": [],
+    "steps": [
+      {
+        "title": "Scenario 1-2: equal-cost multipath",
+        "detail": "eBGP over loopbacks across two parallel links, then dual-homed to two ISP routers; maximum-paths gives two next hops in the routing table.",
+        "config": "router bgp 20\n maximum-paths 2"
+      },
+      {
+        "title": "Scenario 3: AS-path prepend",
+        "detail": "Prepend AS numbers on the path not wanted so each remote router prefers one of the two prefixes per link and falls over to the other when a link fails."
+      },
+      {
+        "title": "Scenario 4: weight versus local-preference",
+        "detail": "Route-maps assign weight 100 per prefix range from each provider; weight chosen because the exit decision is made on one router, local-preference when it must be shared across routers."
+      },
+      {
+        "title": "Scenario 5: multihomed through two local routers",
+        "detail": "Inbound and outbound policy with local-preference and prepending so each ISP link carries its own prefixes and either carries all on failure."
+      },
+      {
+        "title": "Scenario 6: fat-tree BGP design",
+        "detail": "Design for AS x00: update-source loopbacks, multipath peerings, iBGP over OSPF between non-adjacent routers (so no route reflectors), accept only expected neighbor routes, give R33/R44 internet reachability."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "spine",
+          "x": 50,
+          "y": 8,
+          "label": "Spine R11-R14",
+          "role": "spine"
+        },
+        {
+          "id": "agg",
+          "x": 30,
+          "y": 30,
+          "label": "R21/R22",
+          "role": "spine"
+        },
+        {
+          "id": "r23",
+          "x": 62,
+          "y": 30,
+          "label": "R23",
+          "role": "core"
+        },
+        {
+          "id": "r24",
+          "x": 85,
+          "y": 30,
+          "label": "R24",
+          "role": "core"
+        },
+        {
+          "id": "r33",
+          "x": 62,
+          "y": 58,
+          "label": "R33",
+          "role": "leaf"
+        },
+        {
+          "id": "r34",
+          "x": 85,
+          "y": 58,
+          "label": "R34",
+          "role": "leaf"
+        },
+        {
+          "id": "r31",
+          "x": 20,
+          "y": 70,
+          "label": "R31",
+          "role": "leaf"
+        },
+        {
+          "id": "r32",
+          "x": 42,
+          "y": 70,
+          "label": "R32",
+          "role": "leaf"
+        }
+      ],
+      "links": [
+        {
+          "a": "spine",
+          "b": "agg",
+          "kind": "uplink",
+          "label": "eBGP"
+        },
+        {
+          "a": "spine",
+          "b": "r23",
+          "kind": "uplink",
+          "label": "eBGP"
+        },
+        {
+          "a": "spine",
+          "b": "r24",
+          "kind": "uplink",
+          "label": "eBGP"
+        },
+        {
+          "a": "agg",
+          "b": "r31",
+          "kind": "uplink",
+          "label": "eBGP"
+        },
+        {
+          "a": "agg",
+          "b": "r32",
+          "kind": "uplink",
+          "label": "eBGP"
+        },
+        {
+          "a": "r23",
+          "b": "r33",
+          "kind": "uplink",
+          "label": "iBGP/OSPF"
+        },
+        {
+          "a": "r23",
+          "b": "r34",
+          "kind": "uplink",
+          "label": "iBGP/OSPF"
+        },
+        {
+          "a": "r24",
+          "b": "r33",
+          "kind": "uplink",
+          "label": "iBGP/OSPF"
+        },
+        {
+          "a": "r24",
+          "b": "r34",
+          "kind": "uplink",
+          "label": "iBGP/OSPF"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hw-4-switch-security",
+    "title": "Switch Security Lab (802.1X and Secure Switch Management)",
+    "number": "Homework 4",
+    "one_liner": "Locking down an access switch: 802.1X port-based authentication against a RADIUS server, plus hardening of switch management.",
+    "draft": true,
+    "objective": "Secure an access switch so that only authenticated devices get network access, and harden how the switch itself is managed.",
+    "results": [],
+    "challenges": [],
+    "equipment": [
+      "Network switch and RADIUS authentication server (exact models not recorded in available files)"
+    ],
+    "skills": [
+      "802.1X",
+      "RADIUS",
+      "Switch hardening",
+      "AAA"
+    ],
+    "concepts": [
+      "switch-security"
+    ],
+    "learned": [],
+    "steps": [
+      {
+        "title": "Prepare the services",
+        "detail": "Stand up the supporting authentication service (RADIUS) as the guide requires."
+      },
+      {
+        "title": "Enable port-based authentication",
+        "detail": "Configure the switch as 802.1X authenticator toward the RADIUS server."
+      },
+      {
+        "title": "Harden the switch",
+        "detail": "Apply switch hardening along the NSA guidance used in the course module."
+      },
+      {
+        "title": "Test and document",
+        "detail": "Test authenticated and unauthenticated access and write up the evidence."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "pc",
+          "x": 20,
+          "y": 80,
+          "label": "Supplicant PC",
+          "role": "host"
+        },
+        {
+          "id": "sw",
+          "x": 50,
+          "y": 45,
+          "label": "Access switch",
+          "role": "access"
+        },
+        {
+          "id": "radius",
+          "x": 80,
+          "y": 15,
+          "label": "RADIUS server",
+          "role": "server"
+        }
+      ],
+      "links": [
+        {
+          "a": "pc",
+          "b": "sw",
+          "kind": "access",
+          "label": "access port (802.1X)"
+        },
+        {
+          "a": "sw",
+          "b": "radius",
+          "kind": "mgmt",
+          "label": "RADIUS"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-5-vmware-lb",
+    "title": "VMware Networking, NIC Teaming, Clustering and Brocade Server Load Balancing",
+    "number": "Lab 5",
+    "one_liner": "Connected ESXi hosts to physical Arista switches with NIC teaming, tested all three load-balancing policies and both failover detection methods, built a fault-tolerant cluster on NAS storage, and load-balanced web/FTP VMs with a Brocade ServerIron (weighted, L3 and direct-server-return).",
+    "objective": "Extend the virtual-networking homework into a full test of ESXi uplink load balancing and failover, vSphere clustering/fault tolerance, and application load balancing with a Brocade ServerIron using the weighted predictor, remote (L3) real servers and DSR.",
+    "results": [
+      "Three teaming policies and two failover detection methods demonstrated and explained from counters and MAC tables.",
+      "FT failover passed with a latency spike but no ping loss.",
+      "Weighted, L3 and DSR load balancing configured on a Brocade ServerIron and verified from the client."
+    ],
+    "challenges": [
+      "The NAS-to-VM path was only 100 Mb/s so the VM re-protection was slow → ran a continuous ping and waited for it to finish before judging the failover.",
+      "The lab server would not allow a third simultaneous iperf3 test for source-MAC hashing → tested the third VM separately and compared MAC table entries."
+    ],
+    "equipment": [
+      "Arista DCS-7050QX-32S",
+      "VMware ESXi / vCenter",
+      "Brocade ServerIron 4G (10.2.01b)",
+      "Cisco 3825 router",
+      "Proxmox with TrueNAS VM (NFS datastore)"
+    ],
+    "skills": [
+      "VMware ESXi",
+      "vSwitch teaming",
+      "LACP/static port-channel",
+      "Fault tolerance",
+      "Brocade ServerIron SLB",
+      "Direct server return",
+      "TrueNAS/NFS",
+      "iperf3"
+    ],
+    "concepts": [
+      "vm-networking",
+      "slb",
+      "storage-san"
+    ],
+    "learned": [
+      "Hashing policy matters on the vSwitch uplinks: IP hash split two flows across links, while originating-port-ID kept both on one link and throttled one of them.",
+      "Direct server return needs the VIP on the servers and the SLB only in the request path; I configured it with port http dsr on two VLAN server pools."
+    ],
+    "steps": [
+      {
+        "title": "Inter-VLAN and internet access",
+        "detail": "VMs in VLAN 10 and VLAN 20 reach PC1/PC2 on the physical switches and the internet.",
+        "verify": "ping VM1 (VLAN 10) -> PC2 (VLAN 20)"
+      },
+      {
+        "title": "Uplink load balancing policies",
+        "detail": "Three NICs bundled to the Arista switches; tested route based on IP hash, originating port ID and source MAC hash with parallel iperf3 flows and watched MAC learning and per-link counters.",
+        "verify": "IP hash: two flows on two links (~100 Mb/s each, MAC learned on Po10); port ID: both flows on one link"
+      },
+      {
+        "title": "Failover detection",
+        "detail": "Link-state failover (shut the active vmnic, ping continues on vmnic2) and beacon probing (detects a failure upstream of the switch port; traffic moves to vmnic3).",
+        "verify": "ping VM1->PC1 continues after vmnic0 shut"
+      },
+      {
+        "title": "Cluster with fault tolerance",
+        "detail": "Two ESXi hosts in a cluster with VM3 protected by FT; NAS (Proxmox + TrueNAS) as shared datastore; continuous ping during host failure.",
+        "verify": "latency spike, ping did not stop; VM shows 'protected' again on the other host"
+      },
+      {
+        "title": "Weighted SLB on Brocade",
+        "detail": "Three real servers with weights 1/2/3, web and FTP virtual IPs, source NAT and HTTP health check (HEAD /). Verified with a script that uploads/downloads a 1 MB file via the VIP and counts connections per server.",
+        "config": "server predictor weighted\nserver real OBJ5-SERVER3 10.1.1.3\n weight 3 0\n port http url \"HEAD /\"\nserver virtual OBJ5-WEB 200.1.1.1\n predictor weighted\n bind http OBJ5-SERVER1 http OBJ5-SERVER2 http OBJ5-SERVER3 http"
+      },
+      {
+        "title": "L3 load balancing and DSR",
+        "detail": "Added remote real servers behind R18 (192.168.1.x) with a source-ip on the transit subnet, plus a round-robin pool mixing local and remote servers; then direct server return with VIPs 172.16.10.100 and 172.16.20.100 where VMs answer the client directly.",
+        "config": "server virtual DSR-WEB10 172.16.10.100\n predictor round-robin\n port http dsr\n bind http DSR-VM1 http DSR-VM2 http DSR-VM3 http"
+      },
+      {
+        "title": "Extra credit: STP between vSwitches",
+        "detail": "Explained that STP cannot run between two virtual switches because ESXi prevents loops by forwarding rules and tracked MACs instead."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "pcs",
+          "x": 12,
+          "y": 12,
+          "label": "PC1 / PC2",
+          "role": "client"
+        },
+        {
+          "id": "psw",
+          "x": 42,
+          "y": 14,
+          "label": "Arista ASWs",
+          "role": "access"
+        },
+        {
+          "id": "r18",
+          "x": 88,
+          "y": 12,
+          "label": "R18",
+          "role": "router"
+        },
+        {
+          "id": "slb1",
+          "x": 80,
+          "y": 42,
+          "label": "SLB1",
+          "role": "lb"
+        },
+        {
+          "id": "esxi1",
+          "x": 30,
+          "y": 52,
+          "label": "ESXi 1",
+          "role": "host"
+        },
+        {
+          "id": "esxi3",
+          "x": 58,
+          "y": 62,
+          "label": "ESXi 2/3",
+          "role": "host"
+        },
+        {
+          "id": "vms",
+          "x": 30,
+          "y": 82,
+          "label": "VMs",
+          "role": "vm"
+        },
+        {
+          "id": "nas",
+          "x": 74,
+          "y": 86,
+          "label": "NAS",
+          "role": "storage"
+        }
+      ],
+      "links": [
+        {
+          "a": "pcs",
+          "b": "psw",
+          "kind": "access",
+          "label": "access"
+        },
+        {
+          "a": "psw",
+          "b": "esxi1",
+          "kind": "uplink",
+          "label": "3 NIC team Po10"
+        },
+        {
+          "a": "psw",
+          "b": "esxi3",
+          "kind": "uplink",
+          "label": "uplink"
+        },
+        {
+          "a": "slb1",
+          "b": "esxi1",
+          "kind": "access",
+          "label": "vmnic2 clients / vmnic3 servers"
+        },
+        {
+          "a": "slb1",
+          "b": "r18",
+          "kind": "wan",
+          "label": "200.1.1.0/24"
+        },
+        {
+          "a": "esxi1",
+          "b": "vms",
+          "kind": "virtual",
+          "label": "vSwitch"
+        },
+        {
+          "a": "esxi1",
+          "b": "nas",
+          "kind": "access",
+          "label": "NFS"
+        },
+        {
+          "a": "esxi3",
+          "b": "nas",
+          "kind": "access",
+          "label": "NFS"
+        },
+        {
+          "a": "esxi1",
+          "b": "esxi3",
+          "kind": "virtual",
+          "label": "FT logging / vMotion"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "hw-5-wred",
+    "title": "QoS with WRED and ECN on Arista: Four Service Classes under Congestion",
+    "number": "Homework 5",
+    "one_liner": "Configured per-class WRED and then ECN on Arista switches for gold, silver, bronze and copper traffic, and showed with switch counters and Wireshark that drop rates hit the targets and congestion marks reached the endpoints.",
+    "objective": "On a PC-SW-SW-PC line (repeated with a routed PC-MLS-MLS-PC path) generate flows of 1/8/2/20 Mb/s and configure WRED so copper drops 50%, bronze 40%, silver 30% and gold nothing, then show congestion notification reaching the end hosts.",
+    "results": [
+      "Measured drop % per queue matched targets within a few points and agreed with iperf3 loss at PC2.",
+      "ECN handshake, CE marks per class and the ECE/CWR feedback loop captured in both the switched and routed scenarios.",
+      "Observed that the only CE mark on the gold port was iperf3's own control connection (DSCP 0), not gold data."
+    ],
+    "challenges": [],
+    "equipment": [
+      "Arista DCS-7050QX-32S (Trident II)",
+      "Linux hosts on ESXi",
+      "iperf3, tcpdump, Wireshark"
+    ],
+    "skills": [
+      "WRED",
+      "ECN",
+      "Arista QoS (traffic classes, tx-queues)",
+      "iperf3",
+      "tcpdump/Wireshark",
+      "DSCP"
+    ],
+    "concepts": [
+      "qos",
+      "dc-transport"
+    ],
+    "learned": [
+      "Per-queue WRED thresholds and drop probabilities produced measured drops of 33.7%, 43.2% and 51.8% for the 30/40/50% targets, with zero for the strict-priority gold queue.",
+      "ECN marking showed up as CE bits at the receiver and ECE/CWR flags back at the sender, proving congestion was signalled before drops."
+    ],
+    "steps": [
+      {
+        "title": "Classes and queues",
+        "detail": "Gold 1 Mb/s EF (TC5 strict priority), silver 8 Mb/s AF11 (TC3, 33%), bronze 2 Mb/s AF12 (TC2, 7%), copper 20 Mb/s AF13 (TC1, 60%).",
+        "config": "qos map dscp 10 to traffic-class 3\nqos map dscp 12 to traffic-class 2\nqos map dscp 14 to traffic-class 1"
+      },
+      {
+        "title": "Create the bottleneck and WRED",
+        "detail": "Shape the egress port to about 17.8 Mb/s and apply per-queue WRED drop thresholds with 30/40/50% drop probability.",
+        "config": "interface Ethernet3\n shape rate 17800\n tx-queue 5\n  priority strict\n tx-queue 1\n  bandwidth percent 60\n  random-detect drop minimum-threshold 50 segments maximum-threshold 600 segments drop-probability 50",
+        "verify": "show qos / counters queue: UC5 0%, UC3 33.7%, UC2 43.2%, UC1 51.8% drops"
+      },
+      {
+        "title": "Phase B: replace drop with ECN",
+        "detail": "Swap random-detect drop for random-detect ecn on queues 1-3 and enable ECN on both hosts (tcp_ecn=1 on the sender).",
+        "config": "tx-queue 1\n no random-detect drop\n random-detect ecn minimum-threshold 50 segments maximum-threshold 600 segments",
+        "verify": "tcpdump: SYN [SEW], SYN-ACK [S.E] show ECN negotiated"
+      },
+      {
+        "title": "Prove marks reach the endpoints",
+        "detail": "At PC2 count packets with CE (tos 0x3); at PC1 look for ECE from PC2 and CWR from PC1 (the sender slowing).",
+        "verify": "CE marks on ports 5202-5204, none on gold port 5201"
+      },
+      {
+        "title": "Repeat routed",
+        "detail": "Same test over two MLS switches (routed /30 between them); DSCP preserved (TTL 62) and the same WRED and ECN results.",
+        "config": "interface Ethernet3\n no switchport\n ip address 10.0.12.1/30"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "pc1",
+          "x": 12,
+          "y": 50,
+          "label": "PC1",
+          "role": "host"
+        },
+        {
+          "id": "sw1",
+          "x": 38,
+          "y": 50,
+          "label": "SW1",
+          "role": "access"
+        },
+        {
+          "id": "sw2",
+          "x": 65,
+          "y": 50,
+          "label": "SW2",
+          "role": "access"
+        },
+        {
+          "id": "pc2",
+          "x": 90,
+          "y": 50,
+          "label": "PC2",
+          "role": "host"
+        }
+      ],
+      "links": [
+        {
+          "a": "pc1",
+          "b": "sw1",
+          "kind": "access",
+          "label": "Et2 (trust DSCP)"
+        },
+        {
+          "a": "sw1",
+          "b": "sw2",
+          "kind": "uplink",
+          "label": "Et3 bottleneck (10.0.12.0/30 in the routed run)"
+        },
+        {
+          "a": "sw2",
+          "b": "pc2",
+          "kind": "access",
+          "label": "access"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-7-qos1",
+    "title": "QoS: Classification, LLQ/CBWFQ and Propagating DSCP Across an ISP with BGP (QPPB)",
+    "number": "Lab 7 (QoS Lab 5)",
+    "one_liner": "Designed end-to-end QoS for two companies over an ISP: classify seven traffic classes at the switches, map CoS to DSCP at building routers, queue with LLQ and CBWFQ at the CE, re-mark at the PE, and carry the class through the ISP with BGP communities (QPPB).",
+    "objective": "Implement a seven-class company QoS policy and a four-class ISP policy on a two-company, two-building network, and use BGP to keep the DSCP marking consistent across the provider.",
+    "results": [
+      "Seven-class company policy and four-class ISP policy applied on CEs, PEs and ISP routers.",
+      "DSCP markings preserved across the provider through BGP community based QPPB.",
+      "Report states the assumed rates and which queuing methods were not available."
+    ],
+    "challenges": [
+      "Legacy priority/custom queuing is not supported on the 3825 IOS → replaced with LLQ plus qos-group based CBWFQ and said so in the report.",
+      "Switches could not enforce bandwidth so bandwidth shares were applied on the routers only."
+    ],
+    "equipment": [
+      "Cisco IOS routers (3825)",
+      "Cisco Catalyst 2950 and 3560 switches"
+    ],
+    "skills": [
+      "QoS",
+      "DSCP/CoS marking",
+      "LLQ/CBWFQ",
+      "WRED",
+      "QPPB",
+      "BGP communities",
+      "Cisco IOS"
+    ],
+    "concepts": [
+      "qos",
+      "bgp-dc"
+    ],
+    "learned": [
+      "I propagated QoS across an ISP with BGP: prefixes per class get a community, and the far side turns the community back into a qos-group and DSCP marking.",
+      "Some legacy queuing (priority-list, custom queuing) is not supported on the 3825, so I used qos-group CBWFQ and documented the substitution."
+    ],
+    "steps": [
+      {
+        "title": "Classify at the switches",
+        "detail": "Seven extended ACLs and class-maps (routing, management, mission critical, transactional, bulk, best effort, scavenger); B1's 2950 uses ACLs, B2's 3560 class-maps; policy-maps set precedence 6/2/3/2/1/0/1."
+      },
+      {
+        "title": "CoS to DSCP at building routers",
+        "detail": "Class-maps on CoS plus tie-break ACLs (CoS 2 and 1 are shared by two classes) set DSCP 48/46/25/18/16/10/8/0 on the router sub-interfaces.",
+        "config": "class-map match-all C-COS2-TRANS\n match cos 2\n match access-group name ACL-TRANS\npolicy-map PM-COS-TO-DSCP\n class C-COS2-TRANS\n  set dscp 18"
+      },
+      {
+        "title": "CE queuing: LLQ plus CBWFQ",
+        "detail": "Routing 5% and mission critical 30% as priority queues; transactional 30%, management 5%, bulk 4%, best effort 25%, scavenger 1% with CBWFQ; WRED on scavenger (min 16, max 32, 1/10).",
+        "config": "policy-map PM_CE_COMPANY_QOS\n class CM_CE_ROUTING\n  priority percent 5\n class CM_CE_MISSION\n  priority percent 30\n class CM_CE_TRANSACTIONAL\n  bandwidth percent 30"
+      },
+      {
+        "title": "PE re-marking and ISP queues",
+        "detail": "PE collapses seven classes into four (CS6, AF31, AF21, AF11) and the ISP queues them 50/25/20/5.",
+        "config": "policy-map PM-ISP-QUEUE\n class ISP-Q-CL\n  priority percent 50\n class ISP-Q-AF31\n  bandwidth percent 25"
+      },
+      {
+        "title": "Propagate the class with BGP (QPPB)",
+        "detail": "Loopback per class marked at source, advertised with communities (5:25 and so on); the receiving CE maps community to qos-group (table-map) and restores DSCP on its LAN-facing interfaces.",
+        "config": "route-map RM-QPPB permit 10\n match community CL-25\n set ip qos-group 25\nrouter bgp 5\n table-map RM-QPPB\ninterface FastEthernet2/1\n bgp-policy source ip-qos-map",
+        "verify": "show ip bgp  (Company B CE sees Company A server route with community 5:18)"
+      },
+      {
+        "title": "Queuing mechanisms the lab asked for",
+        "detail": "Assumed 2 Mb/s serial links and a 64-packet queue; strict priority queuing and custom queuing are not supported on the 3825 so equivalent behaviour was built with qos-group CBWFQ."
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "r8",
+          "x": 35,
+          "y": 10,
+          "label": "R8",
+          "role": "core"
+        },
+        {
+          "id": "r9",
+          "x": 65,
+          "y": 10,
+          "label": "R9",
+          "role": "core"
+        },
+        {
+          "id": "r4",
+          "x": 18,
+          "y": 30,
+          "label": "R4",
+          "role": "router"
+        },
+        {
+          "id": "r5",
+          "x": 82,
+          "y": 30,
+          "label": "R5",
+          "role": "router"
+        },
+        {
+          "id": "r1",
+          "x": 18,
+          "y": 50,
+          "label": "R1",
+          "role": "router"
+        },
+        {
+          "id": "r7",
+          "x": 82,
+          "y": 50,
+          "label": "R7",
+          "role": "router"
+        },
+        {
+          "id": "ab1",
+          "x": 6,
+          "y": 78,
+          "label": "Co.A B1",
+          "role": "access"
+        },
+        {
+          "id": "ab2",
+          "x": 30,
+          "y": 78,
+          "label": "Co.A B2",
+          "role": "access"
+        },
+        {
+          "id": "bb1",
+          "x": 70,
+          "y": 78,
+          "label": "Co.B B1",
+          "role": "access"
+        },
+        {
+          "id": "bb2",
+          "x": 94,
+          "y": 78,
+          "label": "Co.B B2",
+          "role": "access"
+        }
+      ],
+      "links": [
+        {
+          "a": "r8",
+          "b": "r9",
+          "kind": "peer",
+          "label": "ISP core"
+        },
+        {
+          "a": "r4",
+          "b": "r8",
+          "kind": "uplink",
+          "label": "ISP"
+        },
+        {
+          "a": "r5",
+          "b": "r9",
+          "kind": "uplink",
+          "label": "ISP"
+        },
+        {
+          "a": "r1",
+          "b": "r4",
+          "kind": "wan",
+          "label": "2 Mb/s serial"
+        },
+        {
+          "a": "r7",
+          "b": "r5",
+          "kind": "wan",
+          "label": "2 Mb/s serial"
+        },
+        {
+          "a": "r1",
+          "b": "ab1",
+          "kind": "access",
+          "label": "LAN"
+        },
+        {
+          "a": "r1",
+          "b": "ab2",
+          "kind": "access",
+          "label": ""
+        },
+        {
+          "a": "r7",
+          "b": "bb1",
+          "kind": "access",
+          "label": ""
+        },
+        {
+          "a": "r7",
+          "b": "bb2",
+          "kind": "access",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "slug": "midterm-practical",
+    "title": "Failure-Proof VMware Data Center: VXLAN-EVPN Fabric, MLAG Borders, Dual SLBs and Two ISPs",
+    "number": "Midterm Practical",
+    "one_liner": "Built and hardened a multi-vendor data center that keeps a long FTP transfer and a load-balanced web service alive through link, switch, router, load-balancer and server failures: an Arista VXLAN-EVPN fabric, MLAG border pairs, two Brocade SLBs, a four-host vSphere HA/FT cluster, and two BGP ISPs with sub-second failure detection.",
+    "objective": "A two-halves, failure-tolerant data center with two services (web and FTP), load balancers off the data path, multi-homed servers, Layer-2 mobility (vMotion, hot-standby FT and cold restart from NAS), four default gateways toward a redundant BGP ISP, gold/silver/bronze QoS with DSCP, and a graded failure test (daemon stop, VM pause, server power-off, cable and device pulls) where recovery speed counted.",
+    "results": [
+      "Both SLBs showed healthy VIPs and carried thousands of connections each (e.g. about 3,300 HTTP connections per SLB), and the symmetric state showed SLB1 as owner and SLB2 as standby.",
+      "The FTP VM was running under vSphere FT, and the four-host cluster had HA enabled, demonstrating hot-standby and cold-restart options required by the brief.",
+      "Config backups of 35 device configs plus the ESXi/vCenter/TrueNAS settings were taken for the grading day."
+    ],
+    "challenges": [
+      "Brocade SLB lacks the ports to multi-home many ESXi hosts → moved the SLBs out of the data path, dual-homed them with MLAG to a border pair and used DSR.",
+      "Mobility needs Layer 2 across a routed design → VXLAN-EVPN overlay with VLAN 2630 on all leaves."
+    ],
+    "equipment": [
+      "Arista DCS-7050QX-32S x8 (EOS 4.28.10)",
+      "Cisco Nexus (NX-OS 7.0(3)I4) spines",
+      "Cisco 3825 routers and Catalyst switches (ISPs and client)",
+      "Brocade ServerIron 4G x2",
+      "VMware ESXi x4 with vCenter",
+      "Proxmox host with TrueNAS (NFS datastore)"
+    ],
+    "skills": [
+      "VXLAN-EVPN",
+      "MLAG",
+      "eBGP/iBGP",
+      "OSPF + BFD",
+      "HSRP tuning",
+      "Brocade SLB / DSR",
+      "VMware HA and FT",
+      "NFS storage",
+      "DSCP QoS",
+      "Arista EOS",
+      "NX-OS",
+      "Failure testing"
+    ],
+    "concepts": [
+      "vxlan-evpn",
+      "mlag",
+      "bgp-dc",
+      "fhrp",
+      "slb",
+      "vm-networking",
+      "storage-san",
+      "qos",
+      "ospf-dc",
+      "clos-fabric"
+    ],
+    "learned": [
+      "I designed for fast failure detection at every layer: BFD on every BGP and OSPF adjacency, 250 ms HSRP hellos at the client edge, link-state tracking so servers fail over when uplinks die, and symmetric SLB failover.",
+      "I extended Layer-2 mobility across a Layer-3 fabric with VXLAN-EVPN so a VM can move between blades without losing its socket, while the border pairs run MLAG and eBGP to two ISPs."
+    ],
+    "steps": [
+      {
+        "title": "Choose the fabric",
+        "detail": "Layer 2 mobility is mandatory (a Layer 3 move kills the socket), so the fabric is an OSPF underlay with VXLAN-EVPN overlay: four leaves as VTEPs with full-mesh iBGP EVPN, VLAN 2630 mapped to VNI 12630 for vMotion/FT.",
+        "config": "router bgp 65000\n neighbor EVPN peer group\n neighbor EVPN send-community extended\n vlan 2630\n  rd 10.0.0.1:2630\n  route-target both 65000:12630\ninterface Vxlan1\n vxlan source-interface Loopback0\n vxlan vlan 2630 vni 12630",
+        "verify": "show bgp evpn summary (7 iBGP EVPN peers per leaf)"
+      },
+      {
+        "title": "Fast, trustworthy underlay",
+        "detail": "Every leaf has two routed /31 port-channels (4x10G, jumbo MTU) to the spines; OSPF with BFD; a link-tracking group takes server-facing ports down if both spine uplinks fail, so ESXi switches NICs immediately.",
+        "config": "link tracking group SPINE-UP\n recovery delay 60\ninterface Port-Channel101\n no switchport\n ip ospf network point-to-point\n link tracking group SPINE-UP upstream\nrouter ospf 1\n bfd default\n maximum-paths 4"
+      },
+      {
+        "title": "MLAG border pairs",
+        "detail": "ASW5/6 and ASW7/8 are MLAG pairs with a shared VTEP and an anycast secondary address; each Brocade SLB is dual-homed to its pair with MLAG; a second link-tracking group (ISP-UP) drops downstream ports if the ISP links go away.",
+        "config": "mlag configuration\n domain-id MLAG-ASW7-ASW8\n local-interface Vlan4094\n peer-address 10.0.4.2\n reload-delay mlag 180\n reload-delay non-mlag 120"
+      },
+      {
+        "title": "Two BGP ISPs with fast detection",
+        "detail": "Border switches run eBGP with BFD to two ISP routers in each ISP, replacing the local AS with the public one; ISPs run OSPF inside with eBGP only at the perimeter and iBGP over loopbacks, so ISP-side router failure reconverges within the IGP.",
+        "config": "neighbor 10.50.30.0 remote-as 64496\nneighbor 10.50.30.0 local-as 64510 no-prepend replace-as\nneighbor 10.50.30.0 bfd",
+        "verify": "show bgp summary; show bfd peers"
+      },
+      {
+        "title": "Client edge: four-gateway exit",
+        "detail": "Two client routers with HSRPv2 on VLAN 10 and VLAN 20 (250 ms hello, 750 ms hold, tracking decrement 20, preempt delay) and BGP to both ISPs with AS-path prepending toward ISP B so ISP A is preferred.",
+        "config": "interface <vlan10>\n standby version 2\n standby 10 ip 10.40.10.1\n standby 10 timers msec 250 msec 750\n standby 10 preempt delay minimum 10\n standby 10 track 1 decrement 20"
+      },
+      {
+        "title": "Brocade SLBs in symmetric HA",
+        "detail": "Two ServerIron 4G with a direct sync link (VLAN 3998) and symmetric priorities 200/100; round-robin virtual IPs for HTTP, FTP (with sticky sessions and passive ports 50000-50007) and iperf; DSR so replies bypass the SLBs; HTTP health check HEAD / expecting 200.",
+        "config": "server virtual FINAL-HTTP 172.25.32.180\n sym-priority 200\n port http dsr fast-delete\n bind http FINAL-HTTP01 http FINAL-HTTP02 http FINAL-HTTP03 http FINAL-HTTP04 http\nserver real FINAL-HTTP01 172.25.32.152\n port http url \"HEAD /\"\n port http status-code 200 200",
+        "verify": "show server virtual: VIP healthy, both SLBs with TotalConn counts"
+      },
+      {
+        "title": "VMware: HA, FT and shared storage",
+        "detail": "Four ESXi hosts in one cluster (HA on) with web, FTP and iperf VMs on an NFS datastore from TrueNAS; the FTP VM runs with fault tolerance (hot standby, FT logging on its own vmk/NIC) and host/VM placement rules; uplinks teamed with link-state detection and a standby NIC.",
+        "verify": "FT state 'running' for the FTP VM; NFS datastore mounted on all hosts"
+      },
+      {
+        "title": "Gold/silver/bronze QoS",
+        "detail": "Leaf ingress policy marks gold/silver/bronze as AF31/AF21/AF11 (DSCP 26/18/10) and the ISP routers re-mark and trust DSCP, so a 10 Mb/s bottleneck splits three simultaneous downloads in proportion.",
+        "config": "policy-map type quality-of-service MARK-FROM-SERVERS\n class GOLD\n  set dscp 26\n class SILVER\n  set dscp 18\n class BRONZE\n  set dscp 10"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "client",
+          "x": 50,
+          "y": 5,
+          "label": "Clients",
+          "role": "client"
+        },
+        {
+          "id": "isp1",
+          "x": 25,
+          "y": 22,
+          "label": "ISP1",
+          "role": "cloud"
+        },
+        {
+          "id": "isp2",
+          "x": 75,
+          "y": 22,
+          "label": "ISP2",
+          "role": "cloud"
+        },
+        {
+          "id": "bdra",
+          "x": 25,
+          "y": 44,
+          "label": "ASW5/6",
+          "role": "core"
+        },
+        {
+          "id": "bdrb",
+          "x": 75,
+          "y": 44,
+          "label": "ASW7/8",
+          "role": "core"
+        },
+        {
+          "id": "slb2",
+          "x": 6,
+          "y": 62,
+          "label": "SLB2",
+          "role": "lb"
+        },
+        {
+          "id": "slb1",
+          "x": 94,
+          "y": 62,
+          "label": "SLB1",
+          "role": "lb"
+        },
+        {
+          "id": "spines",
+          "x": 50,
+          "y": 56,
+          "label": "Spines",
+          "role": "spine"
+        },
+        {
+          "id": "leaf",
+          "x": 50,
+          "y": 74,
+          "label": "ASW1-4",
+          "role": "leaf"
+        },
+        {
+          "id": "esxi",
+          "x": 30,
+          "y": 92,
+          "label": "ESXi 1-4",
+          "role": "host"
+        },
+        {
+          "id": "nas",
+          "x": 72,
+          "y": 92,
+          "label": "TrueNAS",
+          "role": "storage"
+        }
+      ],
+      "links": [
+        {
+          "a": "client",
+          "b": "isp1",
+          "kind": "wan",
+          "label": "eBGP + BFD 500 ms"
+        },
+        {
+          "a": "client",
+          "b": "isp2",
+          "kind": "wan",
+          "label": "eBGP + BFD 500 ms"
+        },
+        {
+          "a": "isp1",
+          "b": "bdra",
+          "kind": "wan",
+          "label": "eBGP + BFD 300 ms"
+        },
+        {
+          "a": "isp1",
+          "b": "bdrb",
+          "kind": "wan",
+          "label": "eBGP + BFD 300 ms"
+        },
+        {
+          "a": "isp2",
+          "b": "bdra",
+          "kind": "wan",
+          "label": "eBGP + BFD 300 ms"
+        },
+        {
+          "a": "isp2",
+          "b": "bdrb",
+          "kind": "wan",
+          "label": "eBGP + BFD 300 ms"
+        },
+        {
+          "a": "bdra",
+          "b": "slb2",
+          "kind": "access",
+          "label": "MLAG 10"
+        },
+        {
+          "a": "bdrb",
+          "b": "slb1",
+          "kind": "access",
+          "label": "MLAG 10"
+        },
+        {
+          "a": "slb1",
+          "b": "slb2",
+          "kind": "virtual",
+          "label": "HA sync (VLAN 3998)"
+        },
+        {
+          "a": "bdra",
+          "b": "spines",
+          "kind": "uplink",
+          "label": "/31 uplinks"
+        },
+        {
+          "a": "bdrb",
+          "b": "spines",
+          "kind": "uplink",
+          "label": "/31 uplinks"
+        },
+        {
+          "a": "spines",
+          "b": "leaf",
+          "kind": "uplink",
+          "label": "Po101/Po102 (4x10G each)"
+        },
+        {
+          "a": "leaf",
+          "b": "esxi",
+          "kind": "access",
+          "label": "multi-homed NICs"
+        },
+        {
+          "a": "esxi",
+          "b": "nas",
+          "kind": "access",
+          "label": "NFS"
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lab-8-qos2",
+    "title": "QoS: Traffic Shaping, Policing and Frame Relay LFI",
+    "number": "Lab 8 (QoS Lab 6)",
+    "one_liner": "Added a two-switch Frame Relay core to the QoS network and implemented company shaping, ISP policing at the PE, adaptive BECN shaping, FRF.12 fragmentation and priority PVCs, proving zero Frame Relay drops under full load.",
+    "objective": "Shape company traffic, police at the provider edge so nothing is lost inside the Frame Relay core, and protect small priority packets on a slow link with fragmentation and PVC prioritisation.",
+    "results": [
+      "Zero new Frame Relay drops in both final full-load tests and the bulk-peak test.",
+      "CE output stayed near assigned rates (mission 600, transactional 600, bulk 80, best effort 500 kb/s).",
+      "Adaptive rate reduction was seen before fragmentation but was not repeatable in the combined overload test; host-port classification was not tested (stated in the report)."
+    ],
+    "challenges": [
+      "Parallel best-effort pings lost 6 replies because a shared policer also polices diagnostics → paced pings one second apart passed 50/50.",
+      "The handout specifies Ethernet CE-PE links but the rack uses serial → kept serial and documented it."
+    ],
+    "equipment": [
+      "Cisco IOS routers (3825)",
+      "Cisco Catalyst switches"
+    ],
+    "skills": [
+      "Traffic shaping",
+      "Policing",
+      "Frame Relay",
+      "LFI / FRF.12",
+      "BECN adaptive shaping",
+      "QoS verification",
+      "Cisco IOS"
+    ],
+    "concepts": [
+      "qos"
+    ],
+    "learned": [
+      "I calculated shaper burst values from CIR (Bc = CIR x 0.1 with the required percentage tweaks) and policer bursts in bytes, which differ from shaping units.",
+      "Link fragmentation and interleaving needed two PVCs (protected vs data) with PIPQ, because a large bulk frame blocks small mission-critical packets on a 256 kb/s link."
+    ],
+    "steps": [
+      {
+        "title": "Frame Relay core",
+        "detail": "R16/R17 switch frames by DLCI (DCE toward R8/R9, NNI between them); R8/R9 get point-to-point subinterfaces keeping the old addresses so BGP stays up.",
+        "config": "frame-relay switching\ninterface Serial0/3/0\n frame-relay intf-type nni\n frame-relay interface-dlci 200 switched\nconnect LAB6_BASELINE Serial0/2/0 108 Serial0/3/0 200",
+        "verify": "all PVCs ACTIVE, 11 BGP peerings Established"
+      },
+      {
+        "title": "Fix marking and build a test harness",
+        "detail": "Switches trust DSCP; PM-RESTORE moved to the active R1 interface; UDP ports 50001-50007 mark the seven classes since host ports were not connected.",
+        "verify": "all seven classes 100% delivery at low load"
+      },
+      {
+        "title": "Company shaping",
+        "detail": "Bc and Be from CIR x 100 ms with the required percentages: mission Bc 66,000 / Be 13,200 bit, transactional Bc 60,000 / Be 6,000, best effort Bc 45,000 / Be 0, bulk shape peak 80k/8000/8000.",
+        "config": "shape average 600000 66000 13200\nshape peak 80000 8000 8000"
+      },
+      {
+        "title": "ISP policing at the PE",
+        "detail": "Police and re-mark into four ISP classes (CS6 1,000k, AF31 500k, AF21 400k, AF11 100k) with exceed-action drop.",
+        "config": "police cir 1000000 bc 12500 conform-action transmit exceed-action drop",
+        "verify": "2 Mb/s offered for 35 s: control 99.9, mission 480, AF21 398.5, AF11 99.9 kb/s; drops at R4, none inside Frame Relay"
+      },
+      {
+        "title": "Slow core with LFI",
+        "detail": "Reduced the central link to 256 kb/s; two PVC bundle (DATA, PROTECTED) mapped by DSCP, DATA capped at 96 kb/s (37.5% of the link), PIPQ priority on the switches, FRF.12 256-byte fragmentation (serialisation 46.9 ms to 8 ms) at R8/R9, BECN adaptive shaping for bulk (80-160 kb/s).",
+        "config": "map-class frame-relay L6_EDGE_DATA\n frame-relay cir 160000\n frame-relay mincir 80000\n frame-relay adaptive-shaping becn\n frame-relay fragment 256"
+      },
+      {
+        "title": "Final verification",
+        "detail": "Final policers re-tuned to the 256 kb/s core; configs saved on all 16 devices; paced pings 50/50.",
+        "verify": "show frame-relay pvc: 0 new drops; both PVCs UP"
+      }
+    ],
+    "topology": {
+      "nodes": [
+        {
+          "id": "r1",
+          "x": 15,
+          "y": 15,
+          "label": "R1",
+          "role": "router"
+        },
+        {
+          "id": "r7",
+          "x": 85,
+          "y": 15,
+          "label": "R7",
+          "role": "router"
+        },
+        {
+          "id": "r4",
+          "x": 15,
+          "y": 35,
+          "label": "R4",
+          "role": "router"
+        },
+        {
+          "id": "r5",
+          "x": 85,
+          "y": 35,
+          "label": "R5",
+          "role": "router"
+        },
+        {
+          "id": "r8",
+          "x": 25,
+          "y": 58,
+          "label": "R8",
+          "role": "core"
+        },
+        {
+          "id": "r16",
+          "x": 42,
+          "y": 78,
+          "label": "R16",
+          "role": "core"
+        },
+        {
+          "id": "r17",
+          "x": 58,
+          "y": 78,
+          "label": "R17",
+          "role": "core"
+        },
+        {
+          "id": "r9",
+          "x": 75,
+          "y": 58,
+          "label": "R9",
+          "role": "core"
+        },
+        {
+          "id": "bldg",
+          "x": 50,
+          "y": 10,
+          "label": "Buildings",
+          "role": "access"
+        }
+      ],
+      "links": [
+        {
+          "a": "bldg",
+          "b": "r1",
+          "kind": "access",
+          "label": "LANs"
+        },
+        {
+          "a": "bldg",
+          "b": "r7",
+          "kind": "access",
+          "label": "LANs"
+        },
+        {
+          "a": "r1",
+          "b": "r4",
+          "kind": "wan",
+          "label": "2 Mb/s serial"
+        },
+        {
+          "a": "r7",
+          "b": "r5",
+          "kind": "wan",
+          "label": "2 Mb/s serial"
+        },
+        {
+          "a": "r4",
+          "b": "r8",
+          "kind": "uplink",
+          "label": "ISP"
+        },
+        {
+          "a": "r5",
+          "b": "r9",
+          "kind": "uplink",
+          "label": "ISP"
+        },
+        {
+          "a": "r8",
+          "b": "r16",
+          "kind": "wan",
+          "label": "FR DLCI 108/118"
+        },
+        {
+          "a": "r16",
+          "b": "r17",
+          "kind": "wan",
+          "label": "256 kb/s NNI"
+        },
+        {
+          "a": "r17",
+          "b": "r9",
+          "kind": "wan",
+          "label": "FR DLCI 109/119"
+        }
+      ]
+    }
+  }
+]

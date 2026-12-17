@@ -1,0 +1,1102 @@
+{
+  "lectureCount": 21,
+  "topics": {
+    "foundations": {
+      "lectureCount": 8,
+      "readings": [
+        {
+          "id": "facebook-dc-architecture-video",
+          "title": "Facebook DataCenter Architecture (Canvas module video)",
+          "url": null,
+          "source": "Facebook network engineer (guest talk), Canvas module video",
+          "line": "Scale at Facebook is solved with automation: auto-remediation and monitoring matter as much as topology."
+        },
+        {
+          "id": "datacenter-as-a-computer",
+          "title": "The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines (power/cooling and network chapters)",
+          "url": "https://research.google/pubs/the-datacenter-as-a-computer-an-introduction-to-the-design-of-warehouse-scale-machines-second-edition/",
+          "source": "Luiz André Barroso, Urs Hölzle et al.…, Morgan & Claypool, Synthesis Lectures on Computer Architecture",
+          "line": null
+        },
+        {
+          "id": "borg-eurosys15",
+          "title": "Large-scale cluster management at Google with Borg",
+          "url": null,
+          "source": "Abhishek Verma et al. (Google), EuroSys",
+          "line": null
+        },
+        {
+          "id": "fboss-sigcomm18",
+          "title": "FBOSS: Building Switch Software at Scale",
+          "url": "https://research.facebook.com/publications/fboss-building-switch-software-at-scale/",
+          "source": "Sean Choi et al. (Facebook), SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "clusterdesign-fat-trees",
+          "title": "Fat Trees (clusterdesign.org)",
+          "url": "https://clusterdesign.org/fat-trees/",
+          "source": "clusterdesign.org, Web article",
+          "line": null
+        },
+        {
+          "id": "netflix-reinvent-spikes",
+          "title": "AWS re:Invent: How Netflix handles sudden load spikes in the cloud (NFX301)",
+          "url": "https://www.youtube.com/watch?v=TkFyZyxFRBM",
+          "source": "AWS and Netflix engineers, AWS re:Invent (YouTube)",
+          "line": "Netflix protects the system by shedding low-priority requests first and pre-scaling ahead of known events."
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "dc-fundamentals",
+          "label": "DC fundamentals",
+          "chunks": [
+            {
+              "title": "Placement driven by delay: propagation, processing, queuing",
+              "body": "The propagation-delay homework shows the delay you cannot engineer away: distance costs milliseconds, so latency-sensitive apps (e.g. driving assistance) need nearby data centers."
+            },
+            {
+              "title": "Power, cooling, water and site selection",
+              "body": "A CPU/blade rack draws about 2 kW, a current AI GPU rack about 15 kW, and next-generation GPU racks about 50 kW (25x the CPU rack)."
+            },
+            {
+              "title": "The warehouse-scale computer: failure domains, cable length, vSwitch QoS, partition-aggregate",
+              "body": "With around 100,000 devices, even the largest switch is a risk: two 500-port switches beat one 1,000-port switch because a single failure takes out only half the servers."
+            },
+            {
+              "title": "East-west vs north-south, and elephants vs mice",
+              "body": "In the Facebook fabric diagram the gateway layer is small next to the switching fabric: assembling a feed needs far more server-to-server (east-west) traffic than the single socket to the user (north-south)."
+            },
+            {
+              "title": "Operating at scale: automation, host bottlenecks, NetCache, pod upgrades, custom OSes",
+              "body": "SNMP and NetFlow polling do not scale to hundreds of 100G ports; agents push alarms into a central pipeline and software, not humans, takes first action."
+            },
+            {
+              "title": "Scale and power: xAI Colossus and the Abilene site",
+              "body": "Colossus uses NVIDIA 72-GPU racks: four per row and 96 rows put 27,648 GPUs in one room at around 20 MW."
+            },
+            {
+              "title": "Open Compute Project",
+              "body": "The Open Compute Project brings hyperscalers together to standardize rack designs and datacenter architecture."
+            },
+            {
+              "title": "Practical announced: an application that survives everything",
+              "body": "The last missing piece was vMotion: bring up the shared NAS and migrate VMs between hosts."
+            },
+            {
+              "title": "Bring-your-own design: two sites that survive being cut in half",
+              "body": "Each site needs its own load balancer, gateway redundancy and upstream connection so it can operate independently if the inter-site link fails."
+            },
+            {
+              "title": "Outage lessons: canary networks and blast radius",
+              "body": "Discussing a recent large outage, the point was that a scripted rollout applied everywhere at once is dangerous: test changes on a canary portion of the network first, then roll out zone by zone."
+            },
+            {
+              "title": "Scale-across, buffers and data center power",
+              "body": "Beyond one site's fabric, scale-across over distance needs deeper buffers on the NIC and switch because bursting at 800G for extra milliseconds changes the design; Jericho-class chips replace Tomahawk and cost more power."
+            },
+            {
+              "title": "Framing, recent outages and why the work matters",
+              "body": "The visitors were chosen so students could ask vendor-side questions about fabrics and hyperscalers; an internship interest form was shared."
+            },
+            {
+              "title": "OEM vs ODM vs JDM",
+              "body": "OEMs (Arista, Cisco, Juniper) design products and sell the same box to everyone; ODMs (Celestica, Accton, Delta, Quanta) usually build what a hyperscaler specifies and offer little support; a JDM (joint design manufacturer, like Nexthop) designs jointly and customizes per customer while offering OEM-grade support such as RMAs, and can also sell as an OEM."
+            },
+            {
+              "title": "Liquid-cooled switches and rack standards",
+              "body": "Their designs for chips above roughly 1,500 W are liquid-cooled: no fans, no dust in optics, cold plates, manifolds and quick-disconnect hoses at the back, leak sensors, drip trays and a BMC that provides network console access."
+            }
+          ]
+        }
+      ]
+    },
+    "layer2": {
+      "lectureCount": 5,
+      "readings": [
+        {
+          "id": "spb-nanog-tutorial-video",
+          "title": "Tutorial: IEEE 802.1aq Shortest Path Bridging",
+          "url": "https://www.youtube.com/watch?v=I25xPN5yH8Y",
+          "source": "Peter Ashwood-Smith (Huawei) and a…, NANOG talk (YouTube)",
+          "line": "SPB aims at L2 networks of roughly a thousand bridges while using the whole mesh and all shortest paths."
+        },
+        {
+          "id": "cisco-stp-rstp-convergence",
+          "title": "Understanding Spanning-Tree Protocol and Rapid STP (802.1w) convergence",
+          "url": "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/19120-122.html",
+          "source": "Cisco Systems, Cisco support document / course module PDF",
+          "line": null
+        },
+        {
+          "id": "ine-mstp",
+          "title": "Understanding MSTP (INE reading)",
+          "url": "https://blog.ine.com/2010/02/22/understanding-mstp",
+          "source": "INE, INE blog / Canvas module PDF",
+          "line": null
+        },
+        {
+          "id": "spb-nanog50-slides",
+          "title": "IEEE 802.1aq Shortest Path Bridging (NANOG 50 slides)",
+          "url": "https://archive.nanog.org/meetings/nanog50/presentations/Sunday/IEEE_8021aqShortest_Path.pdf",
+          "source": "Peter Ashwood-Smith et al., NANOG 50",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "switching",
+          "label": "Ethernet switching",
+          "chunks": [
+            {
+              "title": "Inside the switch: CAM vs TCAM, SVIs, packet rewrite, punts, EtherChannel hashing",
+              "body": "The CAM is an exact-match table of MAC address, port, VLAN and age, keyed by destination MAC."
+            },
+            {
+              "title": "TCAM-defined white boxes and the SDN first-packet problem",
+              "body": "Google, Meta and other hyperscalers have their own switch design teams; a white-box switch is defined by its TCAM and how many header bits it can match."
+            }
+          ]
+        },
+        {
+          "concept": "stp",
+          "label": "Spanning tree",
+          "chunks": [
+            {
+              "title": "Why Ethernet, and PVST+ vs MST",
+              "body": "Ethernet dominates because it is a 50-year-old, multi-vendor, interoperable and backward-compatible standard with full duplex and no collision domains."
+            },
+            {
+              "title": "MST regions and the cost of per-VLAN spanning tree",
+              "body": "An MST region makes a group of switches look like a single switch to everything outside it; root election, lowest cost and bridge-ID tie-breaks work as usual."
+            },
+            {
+              "title": "802.1D internals: topology change notification and timers",
+              "body": "When a link fails, the switch that detects it sends a TCN out its root port; each upstream switch acknowledges it and relays it until it reaches the root."
+            },
+            {
+              "title": "BPDU fields, path cost, port ID and the extended system ID",
+              "body": "One BPDU format serves STP, RSTP, MST and PVST+ through the version field, which is why legacy and rapid switches interoperate."
+            },
+            {
+              "title": "Port states, edge protection, UplinkFast/BackboneFast and UDLD",
+              "body": "802.1D states: disabled, blocking, listening, learning, forwarding. A blocking or alternate port remembers the best BPDU it last heard, so RSTP can promote the best alternate port as soon as the root port fails."
+            },
+            {
+              "title": "RSTP roles and proposal/agreement; MST CST, IST, MSTIs and the config digest",
+              "body": "RSTP roles: root, designated, alternate (a backup path to the root through another switch) and backup (a second port onto a segment this switch already serves, as with a hub or a hypervisor vSwitch). States collapse to discarding, learning, forwarding."
+            },
+            {
+              "title": "MST: a spanning tree of spanning trees",
+              "body": "MST exists because a physical topology has only a few distinct forwarding trees (a triangle has three), yet per-VLAN spanning tree runs one instance per VLAN."
+            },
+            {
+              "title": "Inside the MST BPDU: global root, regional root, and why MLAG is still needed",
+              "body": "The MST BPDU is the normal STP/RSTP BPDU with an MST extension; the upper fields (root ID, cost, sender ID) are the same."
+            },
+            {
+              "title": "Boundary ports, the regional root, the configuration digest and MST design",
+              "body": "Any switch that receives BPDUs from a different region is a boundary switch; in practice many switches are."
+            },
+            {
+              "title": "MST from the end state: CST, CST root and the forced regional root",
+              "body": "Between regions the CST behaves like ordinary RSTP: the best bridge wins, everyone else picks a root port, and the links in between block. Each region acts as one switch."
+            },
+            {
+              "title": "Master port and MST best practices",
+              "body": "Each region picks its regional root by BPDU cost; the cost of links inside the region is never added, only the cost on the boundary's incoming link."
+            },
+            {
+              "title": "What MST did not fix, and where spanning tree goes next",
+              "body": "MST reduces BPDUs and STP instances but adds no capacity: only one link between two regions forwards."
+            }
+          ]
+        },
+        {
+          "concept": "mlag",
+          "label": "MLAG / LACP",
+          "chunks": [
+            {
+              "title": "Multi-chassis link aggregation: StackWise vs vPC/MLAG, keepalives and hashing",
+              "body": "Even with MST only one path per instance forwards, and you cannot EtherChannel across two separate chassis, so the industry built Cisco vPC and MLAG."
+            },
+            {
+              "title": "Split brain, indirect failures and what the peer link is for",
+              "body": "Cutting the link between the peers is the key test: both may go active, or the lower-priority peer shuts down even when the other peer is the one that actually died."
+            },
+            {
+              "title": "The redundancy toolkit and what comes next",
+              "body": "Reading: the chassis redundancy chapter on in-service software upgrades and supervisor failover methods."
+            },
+            {
+              "title": "What MLAG buys compared with MST and StackWise",
+              "body": "The service is what matters: avoid STP blocking entirely, and keep more than one uplink active, the thing MST cannot do."
+            },
+            {
+              "title": "MLAG/vPC architecture: keepalive, peer link, and a loop-free design",
+              "body": "Cisco vPC uses a dedicated keepalive interface that only carries hellos, separate from the peer link."
+            },
+            {
+              "title": "Gateways on an MLAG pair, split brain and black-holed traffic",
+              "body": "NVIDIA folds the gateway into the MLAG pair: both switches share one virtual IP and MAC and route actively, whichever way the downstream hash goes. Plain MLAG and vPC do not provide this."
+            },
+            {
+              "title": "Fabric, multi-homing and load-balancer placement",
+              "body": "The load balancer sits on the side, not inline, using NAT or direct server return; the lab load balancers also lack the ports to multi-home every server."
+            }
+          ]
+        },
+        {
+          "concept": "chassis-ha",
+          "label": "Chassis redundancy",
+          "chunks": [
+            {
+              "title": "Redundancy inside one chassis: supervisors and switchover modes",
+              "body": "Alternative to MLAG: a 'tank' chassis with multiple power supplies, supervisors and line cards; spread each EtherChannel's members across blades so a blade can be replaced without STP noticing."
+            }
+          ]
+        }
+      ]
+    },
+    "gateways": {
+      "lectureCount": 4,
+      "readings": [
+        {
+          "id": "rfc2281-hsrp",
+          "title": "RFC 2281: Cisco Hot Standby Router Protocol (HSRP)",
+          "url": "https://www.rfc-editor.org/info/rfc2281/",
+          "source": "T. Li, B. Cole, P. Morton, D. Li, RFC 2281 (Informational)",
+          "line": null
+        },
+        {
+          "id": "rfc3768-vrrp",
+          "title": "RFC 3768: Virtual Router Redundancy Protocol (VRRP)",
+          "url": "https://www.rfc-editor.org/info/rfc3768/",
+          "source": "R. Hinden (ed.), RFC 3768 (Standards Track)",
+          "line": null
+        },
+        {
+          "id": "cisco-glbp",
+          "title": "Cisco Gateway Load Balancing Protocol (GLBP) feature guide",
+          "url": "http://www.cisco.com/en/US/docs/ios/12_2t/12_2t15/feature/guide/ft_glbp.html",
+          "source": "Cisco Systems, Cisco IOS 12.2(15)T feature guide",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "fhrp",
+          "label": "First-hop redundancy",
+          "chunks": [
+            {
+              "title": "The default gateway on an MLAG pair: NVIDIA MAGP or FHRP",
+              "body": "vPC and MLAG are L2 features; the standard gives no shared active-active default gateway across the pair."
+            },
+            {
+              "title": "HSRP, VRRP and GLBP",
+              "body": "HSRP is Cisco's protocol; it is published as an informational RFC so other vendors can interoperate, but it is still Cisco-owned. Running two HSRP groups that back each other up splits load across VLANs."
+            },
+            {
+              "title": "Before and beyond HSRP: proxy ARP, IPv6 RAs and many groups for capacity",
+              "body": "Proxy ARP was the first FHRP-like trick: hosts ARP for a remote network and any router that can reach it answers."
+            },
+            {
+              "title": "HSRP mechanics: groups, election, Coup/Resign, preemption, timers",
+              "body": "Many HSRP groups per VLAN plus DHCP (half the hosts get .1, half .2) spreads hosts across physical gateways; data center switches support hundreds of groups. The alternative remains routing on the host with ECMP default routes."
+            },
+            {
+              "title": "VRRP states, skew time, virtual MACs and gratuitous ARP",
+              "body": "Classic design: two routers on a stick, active for VLAN 10 and standby for VLAN 20 and vice versa."
+            },
+            {
+              "title": "GLBP: AVG, AVFs and load-balancing modes",
+              "body": "GLBP's selling point is several active forwarders at once: the AVG (Active Virtual Gateway) answers ARP and hands out the virtual MACs of up to four AVFs (Active Virtual Forwarders)."
+            }
+          ]
+        }
+      ]
+    },
+    "clos": {
+      "lectureCount": 10,
+      "readings": [
+        {
+          "id": "jupiter-rising",
+          "title": "Jupiter Rising: A Decade of Clos Topologies and Centralized Control in Google's Datacenter Network",
+          "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p183.pdf",
+          "source": "Arjun Singh et al. (Google), SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "fboss-sigcomm18",
+          "title": "FBOSS: Building Switch Software at Scale",
+          "url": "https://research.facebook.com/publications/fboss-building-switch-software-at-scale/",
+          "source": "Sean Choi et al. (Facebook), SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "vl2-sigcomm09",
+          "title": "VL2: A Scalable and Flexible Data Center Network",
+          "url": null,
+          "source": "Albert Greenberg et al. (Microsoft…, SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "jupiter-evolving",
+          "title": "Jupiter Evolving: Transforming Google's Datacenter Network via Optical Circuit Switches and Software-Defined Networking",
+          "url": "https://research.google/pubs/jupiter-evolving-transforming-googles-datacenter-network-via-optical-circuit-switches-and-software-defined-networking/",
+          "source": "Leon Poutievski et al. (Google), SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "clusterdesign-fat-trees",
+          "title": "Fat Trees (clusterdesign.org)",
+          "url": "https://clusterdesign.org/fat-trees/",
+          "source": "clusterdesign.org, Web article",
+          "line": null
+        },
+        {
+          "id": "packetpushers-clos-fat-trees",
+          "title": "Demystifying DCN Topologies: Clos / Fat-Trees, Part 2",
+          "url": "https://packetpushers.net/demystifying-dcn-topologies-clos-fat-trees-part2/",
+          "source": "Packet Pushers, Packet Pushers blog",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "clos-fabric",
+          "label": "Leaf-spine / Clos",
+          "chunks": [
+            {
+              "title": "From the enterprise three-tier model to Clos fabrics of small identical switches",
+              "body": "Enterprise design: an access/edge layer with many cheap ports and all the security features (ACLs, BPDU protection, port security), an aggregation layer with multilayer switches for redundancy and load balancing, and a fast, simple, highly redundant core."
+            },
+            {
+              "title": "Bisection bandwidth, oversubscription, and why AI fabrics retransmit at L2",
+              "body": "Full bisection bandwidth: the bandwidth facing the servers equals the bandwidth from ToR to the next layer and from there to the spine, so with perfect load balancing nothing is dropped."
+            },
+            {
+              "title": "Clos homework: build bigger switches out of smaller ones",
+              "body": "A common mistake was a formula that called for about 400 switches to connect 160 hosts."
+            },
+            {
+              "title": "The chip's capacity is the hard cap; oversubscription vs a linear fabric",
+              "body": "Ports per switch = chip switching capacity / port speed. With the class's example chip of 1.6 Tb/s, 40G ports give 40 ports but 800G ports give only 2. Later lectures use real figures (Tomahawk 5 is 51.2 Tb/s)."
+            },
+            {
+              "title": "Fabric vocabulary: bisection bandwidth and the 1:1 rule for AI",
+              "body": "Full bisection bandwidth: the bandwidth offered to servers is matched from edge to aggregation and from aggregation to core, at every tier."
+            },
+            {
+              "title": "Oversubscription and radix",
+              "body": "Oversubscription compares server-facing links to uplinks at a tier; AI fabrics are 1:1."
+            },
+            {
+              "title": "Undersubscription and where switches physically go",
+              "body": "Undersubscription is the opposite mistake: far more fabric capacity than the users need, which many homework designs did."
+            },
+            {
+              "title": "Homework solution: 150 hosts from 8-port switches",
+              "body": "Step 1: build a non-blocking 32-port pod from eight 8-port switches, with 16 ports down and 16 up."
+            },
+            {
+              "title": "The NVIDIA SuperPOD formulas: two-tier and three-tier fat trees",
+              "body": "NVIDIA's SuperPOD guide sizes leaves, spines, cores and cables from the radix; its unit is a 64-port 800G switch."
+            },
+            {
+              "title": "Worked Clos examples: 32-port two-level and three-level",
+              "body": "Two levels with 32-port switches: 2(k/2)^2 = 512 hosts at 100G; 32 leaves and 16 spines. Splitting edge ports 4 x 25G serves 2,048 servers (a front-end trick only)."
+            },
+            {
+              "title": "Pods, spine sets and planes in a three-level design",
+              "body": "Pods: k pods (32 here), each a non-blocking two-level block like the homework's 4x4 pod built from small switches; spines = (k/2)^2 = 256."
+            },
+            {
+              "title": "LinkedIn's 64-pod design and 6:1 oversubscription",
+              "body": "LinkedIn found 32-port 100G switches split into 64 x 50G cheaper than 64-port 40G switches; with radix 64, two levels reach only 2,048, so three levels are needed (2(k/2)^3 = 65K, doubled to about 128K servers at 25G)."
+            },
+            {
+              "title": "Why 512-port switches, and why eight planes",
+              "body": "512 comes from the 51.2 Tb/s silicon (Broadcom Tomahawk 5, NVIDIA Spectrum) split into 100G ports; the next generation doubles capacity but offers 200G ports rather than more ports."
+            },
+            {
+              "title": "Worked radix, switch, optic and cable counts",
+              "body": "Non-blocking leaf: 256 ports down to GPUs and 256 up, giving 256 spine switches and 512 leaves; 512 leaves times 256 GPUs is 131,072 GPUs per plane, using 768 switches."
+            },
+            {
+              "title": "High-radix chips replace the chassis",
+              "body": "A chassis at the second tier does two jobs: external access (MACsec, ZR modules, deep buffers, large route tables) and east-west connectivity inside the data center. They can be split into an upper and a lower tier."
+            }
+          ]
+        },
+        {
+          "concept": "ecmp",
+          "label": "ECMP",
+          "chunks": [
+            {
+              "title": "Why this course leans on BGP, MPLS and load balancing",
+              "body": "Fabric forwarding decisions are no longer made at L2: broadcast, multicast and spanning tree are too slow for fabric uptime targets, but Ethernet behavior still has to be mastered underneath."
+            },
+            {
+              "title": "Overlays break simple hashing; SDN as a programmable lookup table",
+              "body": "EtherChannel and ECMP hash on MAC/IP fields, but overlay traffic looks alike in its outer headers, so a switch has to look much deeper (inner headers, L4, almost L7) to pick an exit port."
+            },
+            {
+              "title": "Local hashing, ECMP polarization, and TCP under congestion",
+              "body": "Facebook and Google use global controllers that see the whole fabric and can steer flows; without one, every switch picks paths from its own ECMP or EtherChannel hash."
+            },
+            {
+              "title": "AI fabrics run at line rate: elephant collisions and packet spraying",
+              "body": "GPUs burst simultaneously at full line rate, so the fabric is always fully used and traffic engineering becomes the core problem."
+            },
+            {
+              "title": "Lab progression and the load-balancing problem",
+              "body": "Labs progress from plain switches to MLAG to a BGP fabric inside the data center whose goal is ECMP: every ToR sees all leaf/spine paths as equal-cost, for resilience and load sharing."
+            },
+            {
+              "title": "Lab plan: BGP load balancing and why ECMP is not the whole answer",
+              "body": "Equal-cost routes give BGP multiple paths, but two large flows can still hash to the same uplink."
+            },
+            {
+              "title": "Hash polarization and byte-aware fairness",
+              "body": "Static hashing on MAC, IP or ports for EtherChannel or ECMP ignores flow size, so two elephants can land on one wire while a parallel link carries only a mouse."
+            },
+            {
+              "title": "Hash inputs, VXLAN entropy and RDMA queue pairs",
+              "body": "Layer 2 hashing uses source and destination MAC, a multilayer switch adds IP addresses and the 5-tuple including protocol."
+            }
+          ]
+        }
+      ]
+    },
+    "routing": {
+      "lectureCount": 7,
+      "readings": [
+        {
+          "id": "bgp-in-the-dc-ebook",
+          "title": "BGP in the Data Center",
+          "url": null,
+          "source": "Dinesh G. Dutt, O'Reilly ebook",
+          "line": null
+        },
+        {
+          "id": "rfc7938-bgp-dc",
+          "title": "RFC 7938: Use of BGP for Routing in Large-Scale Data Centers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc7938",
+          "source": "P. Lapukhov, A. Premji, J. Mitchell…, RFC 7938 (Informational)",
+          "line": null
+        },
+        {
+          "id": "rfc8950-ipv4-nlri-ipv6-nh",
+          "title": "RFC 8950: Advertising IPv4 Network Layer Reachability Information with an IPv6 Next Hop",
+          "url": "https://datatracker.ietf.org/doc/html/rfc8950",
+          "source": "S. Litkowski et al., RFC 8950 (Standards Track)",
+          "line": null
+        },
+        {
+          "id": "ipspace-bgp-leaf-spine",
+          "title": "BGP in leaf-and-spine fabrics (ipSpace Data Center BGP)",
+          "url": "https://www.ipspace.net/Data_Center_BGP/",
+          "source": "Ivan Pepelnjak (ipSpace.net), ipSpace.net article series",
+          "line": null
+        },
+        {
+          "id": "running-bgp-dc-at-scale",
+          "title": "Running BGP in Data Centers at Scale",
+          "url": "https://www.usenix.org/system/files/nsdi21-abhashkumar.pdf",
+          "source": "Anubhavnidhi Abhashkumar et al.…, NSDI",
+          "line": null
+        },
+        {
+          "id": "espresso-sigcomm17",
+          "title": "Taking the Edge off with Espresso: Scale, Reliability and Programmability for Global Internet Peering",
+          "url": "https://research.google/pubs/taking-the-edge-off-with-espresso-scale-reliability-and-programmability-for-global-internet-peering/",
+          "source": "Kok-Kiong Yap et al. (Google), SIGCOMM",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "bgp-dc",
+          "label": "BGP in the DC",
+          "chunks": [
+            {
+              "title": "BGP principles from Lab 0: never redistribute, originate with Null0",
+              "body": "Never redistribute BGP into OSPF or OSPF into BGP. Pushing the IGP into BGP leaks every internal flap to the internet, and neighbors may penalize or block you."
+            },
+            {
+              "title": "Loopback vs interface peering, next-hop-self, and BGP across Clos tiers",
+              "body": "Loopback-to-loopback peering: one session survives any single link loss, can load balance over parallel links, and lets you service links one at a time; the cost is an extra static or IGP route to reach the loopback."
+            },
+            {
+              "title": "Failure detection: routing timers, bits vs bytes, BFD",
+              "body": "About 100,000 servers need about 100,000 ports, which no single box provides, so the fabric is many devices running a routing protocol that spreads traffic and flushes failed paths."
+            },
+            {
+              "title": "The real fix: route on the host",
+              "body": "Default-gateway redundancy does not scale; the data center answer is to push routing onto the host."
+            },
+            {
+              "title": "BGP in the fabric: unnumbered neighbors, multihop and loopbacks",
+              "body": "Public BGP lists every neighbor by hand. Fabrics with 100K fibers will be miswired by technicians, so the pattern is to speak BGP with whoever is on the other end of the cable, with no per-neighbor command, as long as the device is on the right layer."
+            },
+            {
+              "title": "Route origin, eBGP versus iBGP and route reflectors",
+              "body": "Do not redistribute an IGP into BGP or track each server's health with updates, which makes BGP chatty; advertise a rack prefix (a static route), let services time out, and drain a whole rack by withdrawing one prefix. Applications must survive a ToR failure."
+            },
+            {
+              "title": "Why BGP suits fabrics",
+              "body": "It runs on TCP, so updates are reliable and unicast, not flooded, and it scales to thousands of routes."
+            },
+            {
+              "title": "BGP in the data center: unnumbered peering, link-local and RFC 5549",
+              "body": "IGPs (OSPF, IS-IS) have been tried in fabrics, but BGP is used because it is TCP-based and scales; the quiz reading is a short BGP blog on data center designs."
+            },
+            {
+              "title": "iBGP, next-hop-self, route reflectors and the BGP decision process",
+              "body": "iBGP exists to keep routes learned from outside uniform inside an AS; routes learned via iBGP are not re-advertised to iBGP peers, so a full mesh is required, which does not scale."
+            },
+            {
+              "title": "Using BGP lightly: all routes, drain by AS path, and overlays",
+              "body": "Accept every route from every neighbor so the RIB has all equal paths; only when monitoring flags a device for maintenance should a script prepend AS path numbers so neighbors avoid it."
+            },
+            {
+              "title": "Fabric design choices: iBGP vs eBGP, lateral links, route reflectors",
+              "body": "The practical fabric would likely be a two-tier Clos with ToRs acting as EVPN PEs, or STP if EVPN was not supported on the lab switches."
+            },
+            {
+              "title": "The ISP and the network failure tests",
+              "body": "The data center speaks BGP to a multi-router ISP that runs eBGP only at its edge and an IGP (OSPF or IS-IS) inside, with redundant paths so BGP ECMP can be tested; BFD can speed up failover."
+            }
+          ]
+        }
+      ]
+    },
+    "overlays": {
+      "lectureCount": 9,
+      "readings": [
+        {
+          "id": "packetlife-mpls-vpn",
+          "title": "Creating an MPLS VPN (PacketLife)",
+          "url": "https://www.scribd.com/document/96646459/Creating-an-MPLS-VPN-Packet-Life",
+          "source": "PacketLife, Lab write-up",
+          "line": null
+        },
+        {
+          "id": "juniper-evpn-vxlan",
+          "title": "EVPN-VXLAN integration overview (Juniper)",
+          "url": "https://www.juniper.net/documentation/us/en/software/junos/evpn/topics/concept/vxlan-evpn-integration-overview.html",
+          "source": "Juniper Networks, Juniper Junos documentation",
+          "line": null
+        },
+        {
+          "id": "rfc7348-vxlan",
+          "title": "RFC 7348: Virtual eXtensible Local Area Network (VXLAN)",
+          "url": "https://www.rfc-editor.org/rfc/rfc7348",
+          "source": "M. Mahalingam et al., RFC 7348 (Informational)",
+          "line": null
+        },
+        {
+          "id": "nvp-koponen-nsdi14",
+          "title": "Network Virtualization in Multi-Tenant Datacenters",
+          "url": "https://www.usenix.org/conference/nsdi14/technical-sessions/presentation/koponen",
+          "source": "Teemu Koponen et al. (VMware/Nicira), NSDI",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "mpls-vpn",
+          "label": "MPLS VPN",
+          "chunks": [
+            {
+              "title": "MPLS (L2.5) or IP (L3) fabrics, and how we got here",
+              "body": "An MPLS VPN turns the fabric into label switching: edge VRFs or sub-interfaces take Ethernet frames, push a label, swap through the core, pop, and deliver the same frame on the far side."
+            },
+            {
+              "title": "How a BGP VPN works: PEs, route distinguishers and two labels",
+              "body": "Premise: one shared backbone carries multiple customers' traffic, including overlapping private IPs (10.10.10.10 for two customers), and delivers it back to the same customer."
+            },
+            {
+              "title": "BGP as a signaling protocol: BGP-free core, MPLS labels and EVPN learning",
+              "body": "The homework replicates a GNS3 lab: customers speak a routing protocol with the PE, which converts routes into multiprotocol BGP updates. BGP runs only PE to PE; the middle routers just swap labels (a BGP-free core)."
+            },
+            {
+              "title": "Route distinguishers, route targets and the two-label path",
+              "body": "Roles: the ISP core swaps labels, the PE emulates the router or switch with one VRF ('berth') per customer, and the customer sees only the service it pays for."
+            },
+            {
+              "title": "EVPN requirements and why the MPLS VPN homework matters",
+              "body": "The EVPN reading (the ipSpace blog) has a vendor-independent part and a Cisco-specific part; the key requirements are tenant and VLAN separation, handling BUM traffic, multi-homing and extending across pods."
+            },
+            {
+              "title": "LDP label distribution: push, swap, pop",
+              "body": "Enabling LDP makes every router allocate a label for each prefix in its table (loopbacks and links) and advertise it to neighbors; each hop picks its own local label and re-advertises, a chain reaction until everyone has a consistent view."
+            },
+            {
+              "title": "Multi-tenancy: why labels alone are not enough",
+              "body": "Unlike single-company enterprise MPLS, a VPN service carries customers with identical overlapping address space (e.g. both 10.10.0.0/16), so routes and data must be separated per customer."
+            },
+            {
+              "title": "BGP as the VPN control plane: next-hop-self, RD and the VPN label",
+              "body": "A route learned from the customer (such as 9.9.9.0/24) is exported into a VPNv4 BGP update that carries the route distinguisher (e.g. 100:50), a community or route target, and the PE loopback as the next hop through next-hop-self."
+            },
+            {
+              "title": "Reading the MPLS VPN control and data plane",
+              "body": "The homework deliverable: capture the BGP update and find the multiprotocol (VPNv4) attribute, the customer's route distinguisher and prefix, and the route target matching the VRF export/import configuration."
+            },
+            {
+              "title": "MPLS label distribution vs segment routing",
+              "body": "Three ways to distribute labels: LDP (hop by hop, following the IGP), RSVP-TE (explicit or loose-hop tunnels with bandwidth reservation) and MP-BGP for VPNs; LDP is not required for MPLS tunnels, and all three can coexist on one ISP network."
+            }
+          ]
+        },
+        {
+          "concept": "vxlan-evpn",
+          "label": "VXLAN / EVPN",
+          "chunks": [
+            {
+              "title": "Multi-tenancy: from VLANs to VRFs to MPLS VPN to VXLAN",
+              "body": "A cloud like AWS lets every tenant run its own network and addressing, so the shared fabric must allow that freedom."
+            },
+            {
+              "title": "VXLAN over an ECMP fabric: entropy in the UDP source port",
+              "body": "Once tenant L2 rides VXLAN over UDP, the IP layer does all load balancing, so the Clos fabric relies on BGP-learned ECMP routes."
+            },
+            {
+              "title": "Why data centers still want L2: the socket-preserving golden rule",
+              "body": "Most data centers still give tenants L2 adjacency because east-west traffic between hundreds of VMs dominates and VMs must survive rack failures and moves."
+            },
+            {
+              "title": "The cost of a routed fabric and the case for layer 2 overlays",
+              "body": "With layer 3 everywhere every rack is its own subnet, so moving a VM without changing its IP is hard."
+            },
+            {
+              "title": "Emulating a switch over an ISP or fabric: VTEPs, BUM traffic and BGP signaling",
+              "body": "A VTEP is the VXLAN tunnel endpoint; the basic manual configuration maps a VLAN to a VXLAN ID to a remote VTEP IP, which works but does not scale and motivates a controller."
+            },
+            {
+              "title": "VXLAN as the lazy option, and two philosophies of fabric operation",
+              "body": "VXLAN runs over UDP/IP, and the hypervisor can originate it (a VMware plugin), so tenants create switches with no provisioning by the fabric team."
+            },
+            {
+              "title": "Fabric management options and the BGP-based overlay family",
+              "body": "Without a vendor's proprietary control plane, BGP-based EVPN (Juniper, Cisco and variants) is the realistic fabric-management option; the flavors differ only in the data plane: MPLS label swap, VXLAN over UDP, or newer GRE encapsulation."
+            },
+            {
+              "title": "From L3 VPN to EVPN: the fabric as a switch",
+              "body": "For a layer 3 VPN the ISP looks like one router: a customer OSPF LSA, EIGRP or RIP update is carried in BGP marked with RD and RT and converted back at the other PE (visible in Wireshark in the homework)."
+            },
+            {
+              "title": "EVPN over MPLS, VXLAN or GRE; same building blocks everywhere",
+              "body": "EVPN can run on MPLS in the backbone, or on VXLAN, or on GRE; the only change is how the packet gets PE to PE. In EVPN-VXLAN the BGP update carries a VXLAN tunnel identifier instead of an MPLS label."
+            },
+            {
+              "title": "BGP as a signaling protocol and EVPN as a switch emulator",
+              "body": "In L3VPN, BGP carries customer routes; in EVPN/VPLS it carries MAC addresses behind a PE/VTEP, regardless of whether the underlay is IP, MPLS or anything else."
+            },
+            {
+              "title": "How frames cross blades, and the two kinds of VXLAN",
+              "body": "In the original VMware design, Ethernet frames between blades of the same distributed vSwitch were carried in GRE tunnels across the IP underlay; newer versions use VXLAN."
+            },
+            {
+              "title": "Why Layer 3 fabrics are not allowed here",
+              "body": "The fabric may be Layer 2 (MLAG, MST) or Layer 2.5 with EVPN; a pure Layer 3 fabric is ruled out."
+            }
+          ]
+        }
+      ]
+    },
+    "virtualization": {
+      "lectureCount": 7,
+      "readings": [
+        {
+          "id": "nvp-koponen-nsdi14",
+          "title": "Network Virtualization in Multi-Tenant Datacenters",
+          "url": "https://www.usenix.org/conference/nsdi14/technical-sessions/presentation/koponen",
+          "source": "Teemu Koponen et al. (VMware/Nicira), NSDI",
+          "line": null
+        },
+        {
+          "id": "andromeda-nsdi18",
+          "title": "Andromeda: Performance, Isolation, and Velocity at Scale in Cloud Network Virtualization",
+          "url": "https://www.usenix.org/system/files/conference/nsdi18/nsdi18-dalton.pdf",
+          "source": "Michael Dalton et al. (Google), NSDI",
+          "line": null
+        },
+        {
+          "id": "vl2-sigcomm09",
+          "title": "VL2: A Scalable and Flexible Data Center Network",
+          "url": null,
+          "source": "Albert Greenberg et al. (Microsoft…, SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "rfc7348-vxlan",
+          "title": "RFC 7348: Virtual eXtensible Local Area Network (VXLAN)",
+          "url": "https://www.rfc-editor.org/rfc/rfc7348",
+          "source": "M. Mahalingam et al., RFC 7348 (Informational)",
+          "line": null
+        },
+        {
+          "id": "presto-sigcomm15",
+          "title": "Presto: Edge-based Load Balancing for Fast Datacenter Networks",
+          "url": "https://dl.acm.org/doi/10.1145/2829988.2787507",
+          "source": "Keqiang He et al., SIGCOMM",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "vm-networking",
+          "label": "VM networking",
+          "chunks": [
+            {
+              "title": "Training vs inference, edge clouds, and moving VMs between sites",
+              "body": "Training builds the model and can run anywhere you can ship data; inference serves users in real time, so its placement is latency-driven."
+            },
+            {
+              "title": "How applications sit on the network: two-level QoS, pets vs cattle, partition-aggregate",
+              "body": "With a hypervisor (VMware, Proxmox, Hyper-V) there are two networks, virtual and physical, and two QoS decisions: which VM leaves the host first, then which application gets the physical network first."
+            },
+            {
+              "title": "Interview framing and VM mobility in practice",
+              "body": "Asked why a data center uses L2 over L3, the short answer agreed in class is that the client requires L2 portability, with no change visible to the application."
+            },
+            {
+              "title": "Layer 2 mobility and VM survivability with shared storage",
+              "body": "The midterm demo uses two services behind a balancer: a web page that identifies the VM serving it, and a file transfer. Each should show requests landing on different blades, and the balancer must exclude a VM whose daemon is stopped."
+            },
+            {
+              "title": "VMware networking and Google Andromeda: switch logic rebuilt in software",
+              "body": "A VMware vSwitch connects VMs to physical uplinks, can team two uplinks for load balancing, and does not run STP or negotiate LACP/PAgP."
+            },
+            {
+              "title": "Multi-tenancy, overlays and who owns the virtual switch",
+              "body": "Both VMware and Google Cloud must emulate an independent network per tenant at large scale; that is the overlay idea."
+            },
+            {
+              "title": "Replacing ARP with a registry; vSwitch vs distributed vSwitch",
+              "body": "Both designs avoid ARP, flooding and BUM traffic; MAC learning is replaced by a database that maps each virtual MAC to the underlay IP of the host it lives on."
+            },
+            {
+              "title": "Andromeda at scale: Hoverboard as a tiered MAC table",
+              "body": "VMware's distributed vSwitch keeps a flat list of every VM on every host, which does not scale to Google's size."
+            },
+            {
+              "title": "Why virtualize: hypervisors, containers and serverless",
+              "body": "Before virtualization each application needed its own physical server; hypervisors cut space, power and hardware cost by sharing one machine."
+            },
+            {
+              "title": "VMware networking details for the lab and practical",
+              "body": "A port group is a configuration template (VLAN, performance tier, security, which distributed vSwitch) that keeps hosts consistent, which automatic VM migration requires."
+            },
+            {
+              "title": "How VMware hot standby and cold start work",
+              "body": "Shared storage (the NAS) holds the OS, boot image, VM files and application data; the FTP server's folder lives on it."
+            }
+          ]
+        }
+      ]
+    },
+    "loadbalancing": {
+      "lectureCount": 4,
+      "readings": [
+        {
+          "id": "brocade-slb-video",
+          "title": "Brocade Load Balancing output (ServerIron SLB walkthrough video)",
+          "url": null,
+          "source": "Course instructor / Brocade lab…, Canvas module video",
+          "line": "Hands-on view of virtual servers, real servers, health checks and predictors in a ServerIron."
+        },
+        {
+          "id": "cisco-ios-slb-guide",
+          "title": "Cisco IOS Server Load Balancing (SLB) configuration guide",
+          "url": "https://www.cisco.com/c/en/us/td/docs/ios/slb/configuration/guide/slb_cg_book/slb_cg_info.html",
+          "source": "Cisco Systems, Cisco IOS configuration guide",
+          "line": null
+        },
+        {
+          "id": "netflix-reinvent-spikes",
+          "title": "AWS re:Invent: How Netflix handles sudden load spikes in the cloud (NFX301)",
+          "url": "https://www.youtube.com/watch?v=TkFyZyxFRBM",
+          "source": "AWS and Netflix engineers, AWS re:Invent (YouTube)",
+          "line": "Netflix protects the system by shedding low-priority requests first and pre-scaling ahead of known events."
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "slb",
+          "label": "Server load balancing",
+          "chunks": [
+            {
+              "title": "Roadmap: 802.1X access control, health-checked load balancing, failure-driven midterm",
+              "body": "Most data centers are trusted inside ('soft on the inside, hard on the outside'), so compromising one host can expose everything; 802.1X network access control is the industry standard answer."
+            },
+            {
+              "title": "Server load balancing as reverse NAT",
+              "body": "PAT maps many private hosts to one public IP and port; server load balancing (SLB) reverses it: one public virtual IP and port maps to a list of private server IPs on the same port."
+            },
+            {
+              "title": "Health checks, redundancy and virtual appliances",
+              "body": "The balancer should probe applications (HTTP GET, FTP status), not just ping, to distinguish an application failure from a VM, network or physical failure."
+            },
+            {
+              "title": "Plan: load-balancer video, then QoS and storage before the practical",
+              "body": "The next quiz covered the Brocade load-balancing video; the inline versus one-arm/two-arm architectures it presents carry across every vendor."
+            },
+            {
+              "title": "Services and the failure test plan",
+              "body": "Two services: an Apache page showing which VM on which server answered (so load balancing is visible from browser tabs) and an FTP server backed by the NAS."
+            },
+            {
+              "title": "Load balancers in industry",
+              "body": "Load balancing is largely virtualized (VMware NSX virtual load balancers)."
+            }
+          ]
+        }
+      ]
+    },
+    "qos": {
+      "lectureCount": 7,
+      "readings": [
+        {
+          "id": "carousel-sigcomm17",
+          "title": "Carousel: Scalable Traffic Shaping at End Hosts",
+          "url": "https://research.google/pubs/carousel-scalable-traffic-shaping-at-end-hosts/",
+          "source": "Ahmed Saeed et al. (Google), SIGCOMM",
+          "line": null
+        },
+        {
+          "id": "pfc-video",
+          "title": "Priority Flow Control (PFC)",
+          "url": "https://www.youtube.com/watch?v=-jFESrf7zDU",
+          "source": "alantalkstech, YouTube",
+          "line": "PFC pauses a single priority class, using the 3 priority bits from 802.1p, so lossless traffic can share a link with lossy traffic."
+        },
+        {
+          "id": "tomahawk5-video",
+          "title": "Broadcom Tomahawk 5: World's Fastest Switch Chip at 51.2 Tbps",
+          "url": "https://www.youtube.com/watch?v=g7vcuV2_jSM",
+          "source": "Broadcom, YouTube interview/briefing",
+          "line": "Cognitive routing uses congestion on local and downstream links to pick paths, instead of a plain ECMP hash."
+        },
+        {
+          "id": "bwe-sigcomm15",
+          "title": "BwE: Flexible, Hierarchical Bandwidth Allocation for WAN Distributed Computing",
+          "url": null,
+          "source": "Alok Kumar et al. (Google), SIGCOMM",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "qos",
+          "label": "QoS",
+          "chunks": [
+            {
+              "title": "WRED thresholds, queues and buffer allocation",
+              "body": "Random early detection marks or drops packets as queue depth rises; WRED weights this per traffic class so some classes are affected more than others."
+            },
+            {
+              "title": "Why QoS comes first, and what the practical will test",
+              "body": "TCP variants differ in how they cooperate with the network to slow down voluntarily, so QoS markings and thresholds must be understood first."
+            },
+            {
+              "title": "What QoS is: business value, SLAs and peak demand",
+              "body": "QoS means treating traffic differently according to the business model; for example, a video platform can prioritize ad clicks over the video stream because they generate revenue."
+            },
+            {
+              "title": "QoS parameters: controllable vs uncontrollable",
+              "body": "Propagation delay is set by distance and the medium; no equipment can reduce it."
+            },
+            {
+              "title": "Where QoS is enforced: NIC, hypervisor, hop and overlay",
+              "body": "QoS can be applied at the physical NIC, inside the hypervisor (which schedules multiple VMs onto one NIC, the subject of a Google paper), and at every network hop."
+            },
+            {
+              "title": "Compression, queuing and Facebook's admission-control alternative",
+              "body": "Header compression works because headers repeat, but it is rare outside bandwidth-limited links like satellite, and encrypted payloads have no patterns to compress."
+            },
+            {
+              "title": "The five kinds of delay",
+              "body": "Serialization: packet bits divided by link rate. A 1500-byte packet is 12,000 bits, about 0.12 ms at 100 Mb/s; faster ports shrink this."
+            },
+            {
+              "title": "QoS labs, WRED, and precise timestamping",
+              "body": "The two QoS labs share one topology (Layer 2 and Layer 3 QoS, which a multilayer switch can do together); a separate exercise targets WRED."
+            },
+            {
+              "title": "Shaping, Carousel, and the steps of QoS",
+              "body": "East-west and AI traffic run flat out because bandwidth and paths are plentiful; north-south traffic must be shaped because a 40-100G server will overwhelm far slower users."
+            },
+            {
+              "title": "Fixing delay, jitter and loss",
+              "body": "Adding bandwidth is the lazy first fix: faster links shrink serialization and queuing delay. Oversubscription is a bet that not everyone bursts at once, a bet AI workloads break."
+            },
+            {
+              "title": "Footprinting applications before configuring QoS",
+              "body": "Real-time voice and video do not retransmit: decoders interpolate missing samples or reuse pixels from the previous frame."
+            },
+            {
+              "title": "Inside a QoS device: classifier, queues, scheduler",
+              "body": "An ingress access list or class map only matches traffic and sets a marking."
+            },
+            {
+              "title": "Marking fields, queue limits, Tomahawk vs Jericho buffers",
+              "body": "Plain Ethernet frames carry no QoS bits; only the 802.1Q tag on trunks carries the 3-bit CoS field. IP carried 3-bit precedence, since redefined as DSCP with classes and drop precedences; MPLS has 3 EXP bits. Cisco NBAR can classify by application."
+            },
+            {
+              "title": "Queuing algorithms, trust boundaries, shaping vs policing",
+              "body": "Priority plus custom queuing is the most basic scheme; class-based weighted fair queuing with a low-latency queue is what most of the market deploys; Cisco MDRR balances by bits rather than packets; WFQ is the default."
+            },
+            {
+              "title": "Why QoS matters differently per industry; CIR, PIR and SLAs",
+              "body": "AI networks must have QoS; in ordinary TCP networks you can let TCP handle congestion; ISPs are in the business of enforcing the bits per second customers pay for."
+            },
+            {
+              "title": "Marking and queuing revisited",
+              "body": "Layer 2 marking only exists in the 802.1Q tag; on a flat untagged network nobody drives Ethernet QoS, leaving bandwidth, queuing and backpressure."
+            },
+            {
+              "title": "Priority scheduling and Carousel's one-second wheel",
+              "body": "A VIP queue can be served continuously and starve everyone, or revisited between other queues so others still transmit."
+            },
+            {
+              "title": "WRED: weighted, random, early",
+              "body": "WRED drops packets from different flows at random before the queue is full, so flows back off at different times and less bandwidth is wasted than under synchronized loss."
+            },
+            {
+              "title": "IntServ vs DiffServ, and why they coexist",
+              "body": "IntServ reserves resources end to end with a central inventory (RSVP/MPLS-TE, Cisco ACI's congestion inventory, OpenAI's SRv6 micro-SID paths): the most efficient use of resources but expensive to scale."
+            },
+            {
+              "title": "DSCP and the IP ToS byte at the bit level",
+              "body": "Historically the first three ToS bits were IP precedence (the top value is reserved for network control such as routing updates and BPDUs), followed by rarely used delay, throughput, reliability and cost bits."
+            },
+            {
+              "title": "Hardware queues, trust boundaries and buffer depth",
+              "body": "Even when the link is idle, a customer can be capped to what they pay for by policing on egress, deliberately wasting capacity because it is financially required."
+            },
+            {
+              "title": "Shaping parameters and token-bucket policers",
+              "body": "A shaper takes an average rate, a burst size and a time slot; given two, the CLI derives the third (for example 2 Mb/s with 100 kb bursts becomes 20 slots per second)."
+            },
+            {
+              "title": "QoS, default gateways and the competitive part",
+              "body": "Three customer classes (gold, silver, bronze) plus best effort share a deliberately slow client uplink of about 10 Mb/s, so policing has a real bottleneck."
+            },
+            {
+              "title": "Field case studies: physical layer, QoS test traffic and rogue virtual MACs",
+              "body": "Case 1: a management copper port flapped ten times a second and logs and CLI showed nothing; the port had no dust cap and room lighting was disturbing the receiver. Lesson: start at the physical layer."
+            }
+          ]
+        }
+      ]
+    },
+    "security": {
+      "lectureCount": 3,
+      "readings": [
+        {
+          "id": "nsa-switch-security-guide",
+          "title": "Switch Security Configuration Guide (NSA)",
+          "url": null,
+          "source": "National Security Agency, NSA guide v1.01 (course module PDF)",
+          "line": null
+        },
+        {
+          "id": "ieee-8021x-module",
+          "title": "802.1X port-based network access control (course module reading)",
+          "url": null,
+          "source": "Course module (IEEE 802.1X material), Canvas module PDF",
+          "line": null
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "switch-security",
+          "label": "Switch security",
+          "chunks": [
+            {
+              "title": "MAC table exhaustion, Yersinia and why nobody uses VTP",
+              "body": "When the CAM is full, a switch either floods like a hub (the attacker can sniff) or stops learning (denial of service); either way the attacker wins. macof fills the table with random MACs."
+            },
+            {
+              "title": "Access security: 802.1X with RADIUS-driven port configuration",
+              "body": "The switch security guide is mostly about the access layer: the switch acts as 802.1X authenticator, requesting credentials or a certificate from the client."
+            },
+            {
+              "title": "Inside the data center: MACsec, broadcast control and IPv6 exposure",
+              "body": "AI infrastructure shared by several customers must isolate jobs, but VLAN/VXLAN overhead is unwelcome where throughput is demanding, so simpler isolation is used and MACsec is expected on AI networking chips."
+            },
+            {
+              "title": "MACsec, CLI typos and SD-WAN; next up, spreading traffic across paths",
+              "body": "MACsec encrypts hop by hop at Layer 2, so the VPN, BGP and label machinery above it stays untouched."
+            }
+          ]
+        }
+      ]
+    },
+    "storage": {
+      "lectureCount": 3,
+      "readings": [
+        {
+          "id": "fc-storage-overview-video",
+          "title": "Fibre Channel SAN Storage Overview Tutorial Video",
+          "url": "https://www.youtube.com/watch?v=zb2kEtjMmPg",
+          "source": "Flackbox, YouTube",
+          "line": "Fibre Channel is lossless by design, with its own adapters and switches, unlike Ethernet's retransmit model."
+        },
+        {
+          "id": "fc-part1-fcp-wwpn",
+          "title": "Fibre Channel SAN Tutorial Part 1: FCP and WWPN Addressing",
+          "url": "https://www.youtube.com/watch?v=o1ukb5ZzeK4",
+          "source": "Flackbox, YouTube",
+          "line": "FC identifies ports by WWPN, and the fabric hands out the short FC address."
+        },
+        {
+          "id": "fc-part2-zoning-lun",
+          "title": "Fibre Channel SAN Tutorial Part 2: Zoning, LUN Masking, and Fabric Login",
+          "url": "https://www.youtube.com/watch?v=QFx2CFgNnuE",
+          "source": "Flackbox, YouTube",
+          "line": "Zoning limits which ports can see each other; LUN masking limits which hosts see which LUNs."
+        },
+        {
+          "id": "storage-kaushik-brocade-1",
+          "title": "Storage: Brocade / Kaushik, part 1 (Fibre Channel SAN lecture)",
+          "url": null,
+          "source": "Kaushik (Brocade), hosted by Prof.…, Canvas module video ( recording)",
+          "line": "Storage networking is about making data survive, using the same redundancy ideas as the front-end network."
+        },
+        {
+          "id": "storage-kaushik-brocade-2",
+          "title": "Storage: Kaushik / Brocade, part 2 (Fibre Channel SAN lecture)",
+          "url": null,
+          "source": "Kaushik (Brocade), hosted by Prof.…, Canvas module video ( recording)",
+          "line": "Storage tiers trade capacity against speed: cold archives like Glacier lean on tape and slow disks."
+        }
+      ],
+      "fromLectures": [
+        {
+          "concept": "storage-san",
+          "label": "Storage networks",
+          "chunks": [
+            {
+              "title": "Load-balancer designs and storage preview: Fibre Channel and PFC",
+              "body": "The Brocade load-balancing video covers inline balancers (a bottleneck) versus one-arm and two-arm designs where the balancer points to the real server and gets out of the way of the return traffic."
+            },
+            {
+              "title": "Schedule shift, storage context and virtual load balancers",
+              "body": "QoS moved ahead of storage; the storage quiz (Brocade videos) was pushed back two weeks."
+            },
+            {
+              "title": "Storage preview: tiers, RAID and Fibre Channel",
+              "body": "Storage material focused on how data survives: the tiers from flash to hard drives to cold storage, and RAID's striping versus mirroring and parity."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
