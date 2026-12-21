@@ -50,7 +50,7 @@ function CollectionLink({ item }) {
 function NetworkingLinks() {
   return (
     <nav className={useCollectionGrid ? 'collection-grid' : 'hero-networks'} aria-labelledby="learning-title">
-      <h2 id="learning-title">Explore what I learned</h2>
+      <h2 id="learning-title">Things I’ve been learning</h2>
       {collections.map(item => <CollectionLink key={item.href} item={item} />)}
     </nav>
   );
@@ -77,12 +77,11 @@ export default function Page() {
           <Skyline />
           <div className="wrap hero-content">
             <div className="hero-copy">
-              <p className="availability">Open to AI networking &amp; infrastructure roles</p>
+              <p className="availability">Looking for AI networking &amp; infrastructure roles</p>
               <h1 id="hero-title">{profile.name}</h1>
               <p className="profession">Network &amp; Infrastructure Engineer</p>
               <p className="hero-lede">
-                I build networks that automate themselves and agents that debug them.
-                Previously at Meta and Versa Networks. Now pursuing my M.S. in Network Engineering at CU Boulder.
+                I started out building services that ran on top of networks. Then I got curious about what was underneath, so I went back to school for it. Now I’m doing my master’s at CU Boulder, and I’ve worked at Meta and Versa Networks.
               </p>
               {!useCollectionGrid && <NetworkingLinks />}
               <div className="hero-actions">
@@ -111,28 +110,28 @@ export default function Page() {
 
         <div className="wrap">
           {useCollectionGrid && <NetworkingLinks />}
-          <Section id="work" title="Experience" intro="Choose a role to see the systems I worked on and follow a request, an incident or a billing run.">
+          <Section id="work" title="Experience" intro="Where I’ve worked. Each job has a small animation of something I built there.">
             <Experience />
           </Section>
         </div>
 
         <div className="lab-floor">
           <div className="wrap">
-            <Section id="projects" title="Network lab" intro="Select a project in the rack, then pick a scenario. Pause on any event to inspect the paths.">
+            <Section id="projects" title="Network lab" intro="Projects from my classes and a hackathon. Pick one from the rack and watch it run. You can pause on any step.">
               <Lab />
             </Section>
           </div>
         </div>
 
         <div className="wrap">
-          <Section id="loop" title="How I work" intro="A change starts with a design. Follow it through testing and deployment to see how I catch problems in production.">
+          <Section id="loop" title="How I work" intro="How I take a change from a design to a running network. The code in each step is an example.">
             <Loop />
           </Section>
 
           <Section id="toolbox" title="Skills & education">
             <div className="background">
               <div>
-                <h3 className="sub-title">Engineering toolkit</h3>
+                <h3 className="sub-title">Tools I use</h3>
                 <dl className="toolbox">
                   {toolbox.map(g => (
                     <div key={g.group}>
@@ -154,7 +153,7 @@ export default function Page() {
                     </li>
                   ))}
                 </ol>
-                <h3 className="sub-title">Recognition</h3>
+                <h3 className="sub-title">Awards &amp; paper</h3>
                 <ul className="recognition">
                   {recognition.map(r => (
                     <li key={r.of}>
@@ -199,11 +198,11 @@ export default function Page() {
 
         <section id="contact" className="contact" aria-labelledby="contact-title">
           <div className="wrap">
-            <p className="availability">Open to AI networking &amp; infrastructure roles</p>
+            <p className="availability">Looking for AI networking &amp; infrastructure roles</p>
             <h2 id="contact-title" className="contact-title">
-              Let’s talk networks.
+              Want to talk?
             </h2>
-            <p className="contact-copy">I’m interested in GPU fabrics, datacenter infrastructure, automation and agents for network operations.</p>
+            <p className="contact-copy">I’m looking for work on GPU fabrics, datacenter networks or network automation. If your team does any of that, email me.</p>
             <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
             <ul className="contact-links">
               <li><a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>

@@ -31,7 +31,7 @@ const tieredFlows = [
 export const automationScenes = [
   {
     id: 'change',
-    question: 'How do I verify a routing change on the device itself?',
+    question: 'Changing one OSPF cost, start to finish',
     tab: 'Config change',
     title: 'rcn-enterprise',
     caption:
@@ -54,7 +54,7 @@ export const automationScenes = [
   },
   {
     id: 'flap',
-    question: 'What does a brief link failure look like in telemetry?',
+    question: 'What monitoring sees when a link flaps',
     tab: 'Link failure',
     title: 'rcn-enterprise',
     caption:
@@ -80,7 +80,7 @@ export const automationScenes = [
   },
   {
     id: 'ai-troubleshooting',
-    question: 'Can an agent restore reachability without breaking another path?',
+    question: 'The agent fixes a broken internet path',
     tab: 'AI troubleshooting',
     title: 'internet reachability incident',
     caption: 'A condensed replay of a recorded incident. One forwarding change was kept after reachability recovered and the health checks found no new failures.',
@@ -120,7 +120,7 @@ const leaf4ViaSpine2 = { path: ['leaf1', 'spine2', 'leaf4', 'host'], tone: 'traf
 export const networkRlScenes = [
   {
     id: 'leaf-isolation',
-    question: 'Can the agent restore both uplinks to an isolated leaf?',
+    question: 'The agent brings back an isolated leaf',
     tab: 'Leaf isolation',
     title: 's10 · FRR leaf-spine fabric',
     caption: 'A condensed replay of Muse Spark 1.3 on scenario s10. The fabric is simplified, and the final adjacency count is from the independent grader.',
@@ -178,7 +178,7 @@ const normal = { path: ['h1', 's1', 's2', 'h3'], tone: 'traffic' };
 export const aiSdnScenes = [
   {
     id: 'closed-loop',
-    question: 'Can I slow a scan while keeping normal traffic moving?',
+    question: 'Slowing down a port scan',
     tab: 'Threat response',
     title: 'sdn-closed-loop',
     caption:
@@ -200,7 +200,7 @@ export const aiSdnScenes = [
   },
   {
     id: 'nl-policy',
-    question: 'What happens when a policy names a host that doesn’t exist?',
+    question: 'A policy for a host that doesn’t exist',
     tab: 'Natural-language policy',
     title: 'sdn-nl-controller',
     caption:
@@ -268,7 +268,7 @@ const pushPolicy = [
 export const openflowScenes = [
   {
     id: 'reactive',
-    question: 'Why does only the first packet need the controller?',
+    question: 'Only the first packet goes to the controller',
     tab: 'Reactive flow',
     title: 'openflow-1.3',
     caption:
@@ -289,7 +289,7 @@ export const openflowScenes = [
   },
   {
     id: 'packet-in-flood',
-    question: 'Can the controller keep real switches connected under load?',
+    question: 'A fake switch floods the controller',
     tab: 'PACKET_IN flood',
     title: 'sdn-security',
     caption:
@@ -316,7 +316,7 @@ export const openflowScenes = [
   },
   {
     id: 'webapp',
-    question: 'How do I allow one path while keeping the rest blocked?',
+    question: 'Block everything, then open one path',
     tab: 'Flask routing & firewall',
     title: 'sdn-webapp',
     caption:
@@ -342,7 +342,7 @@ export const openflowScenes = [
 export const proxyScenes = [
   {
     id: 'cache',
-    question: 'When can a proxy answer without contacting the origin?',
+    question: 'A cached page skips the origin server',
     tab: 'Caching proxy',
     title: 'http-proxy.c',
     caption: 'The from-scratch HTTP proxy in C: a thread per client, MD5-keyed cache with expiry, and a URL blocklist. Illustrated sequence.',
@@ -373,7 +373,7 @@ export const proxyScenes = [
 export const dcnScenes = [
   {
     id: 'lag',
-    question: 'Why does one flow use only one of four links?',
+    question: 'Four links, but one flow only uses one',
     tab: 'Port-channel hashing',
     title: 'asw6-asw8-po',
     caption: 'Replay of the CSCI 5260 port-channel lab on Arista switches. Each member was shaped to 50 Mb/s; the throughput figures are from our iperf3 runs, and the hosts are simplified.',
@@ -403,7 +403,7 @@ export const dcnScenes = [
   },
   {
     id: 'mpls-vpn',
-    question: 'How do two customers share a core and keep routes separate?',
+    question: 'Two customers on one core',
     tab: 'MPLS L3 VPN',
     title: 'dcn-mpls-vpn',
     caption: 'Replay of the CSCI 5260 MPLS L3 VPN lab on eight GNS3 routers. Labels are the ones observed in the final captured run.',
@@ -434,7 +434,7 @@ export const dcnScenes = [
   },
   {
     id: 'dot1x',
-    question: 'How does a login change what a device can reach?',
+    question: 'Your login decides what you can reach',
     tab: '802.1X roles',
     title: 'hotel-lan',
     caption: 'Replay of the CSCI 5260 switch-security lab, a hotel LAN in GNS3: RADIUS assigns the VLAN, and router ACLs enforce what each role can reach.',
@@ -466,7 +466,7 @@ export const dcnScenes = [
   },
   {
     id: 'wred',
-    question: 'Do the receiver and the switch agree about packet loss?',
+    question: 'Switch drops vs. loss at the receiver',
     tab: 'QoS & WRED',
     title: 'Arista egress queues',
     caption: 'A condensed replay of the hardware WRED lab. The queue counters shown here agreed with receiver-side iperf3 measurements to within a fraction of a percentage point.',
@@ -508,7 +508,7 @@ export const dcnScenes = [
 export const netmanScenes = [
   {
     id: 'rollback',
-    question: 'What happens when a change cuts off a router?',
+    question: 'A bad change cuts off a router',
     tab: 'Bad change',
     title: 'netman',
     caption: 'Illustration of the CSCI 5180 config pipeline: a change that breaks reachability is rolled back to the last golden config. Three of the five routers are shown.',
@@ -539,7 +539,7 @@ export const netmanScenes = [
   },
   {
     id: 'monitoring',
-    question: 'How do I monitor router health and back up each configuration?',
+    question: 'Watching the routers and backing them up',
     tab: 'Monitoring',
     title: 'netman-telemetry',
     caption: 'Illustration of the CSCI 5180 monitoring stack and nightly backups. Three of the five routers are shown.',
@@ -555,7 +555,7 @@ export const netmanScenes = [
     },
     links: [['r1', 'exp', 'mgmt'], ['r2', 'exp', 'mgmt'], ['r5', 'exp', 'mgmt'], ['exp', 'prom'], ['prom', 'graf'], ['r5', 'jenkins', 'mgmt'], ['jenkins', 'mongo']],
     base: { status: { label: 'Polling', tone: 'warn' }, flows: [] },
-    idle: 'async pysnmp poller · 60 s loop · gauges labelled routername / routerip / interface',
+    idle: 'async pysnmp poller · 60 s loop · gauges labeled routername / routerip / interface',
     steps: [
       { t: 1000, who: 'exporter', msg: 'SNMP GET to every router in parallel', flows: [{ path: ['exp', 'r1'], tone: 'control', n: 1 }, { path: ['exp', 'r2'], tone: 'control', n: 1 }, { path: ['exp', 'r5'], tone: 'control', n: 1 }] },
       { t: 2200, who: 'routers', msg: 'uptime, CPU, memory pools, ifHC octets, errors, discards', flows: [{ path: ['r1', 'exp'], tone: 'traffic', n: 2 }, { path: ['r2', 'exp'], tone: 'traffic', n: 2 }, { path: ['r5', 'exp'], tone: 'traffic', n: 2 }] },
@@ -571,7 +571,7 @@ export const netmanScenes = [
 export const routingScenes = [
   {
     id: 'isp-policy',
-    question: 'Which upstream carries traffic to this destination?',
+    question: 'Picking an upstream for a destination',
     tab: 'ISP policy',
     title: 'as1-edge',
     caption: 'Illustration of CSCI 5170 Lab 3, built by a team of three: an ISP edge with customer, peer and transit policy written as route-maps and communities.',
@@ -600,7 +600,7 @@ export const routingScenes = [
   },
   {
     id: 'rip',
-    question: 'How quickly do routers find a new path?',
+    question: 'How long RIP takes to find a new path',
     tab: 'RIP failover',
     title: 'team3-rip',
     caption: 'Illustration of CSCI 5170 Lab 1: the failover timing comes from our debug ip rip log, and the topology is simplified.',
@@ -625,7 +625,7 @@ export const routingScenes = [
   },
   {
     id: 'te',
-    question: 'Where does traffic go when the primary tunnel fails?',
+    question: 'The primary tunnel fails',
     tab: 'TE failover',
     title: 'isp-core',
     caption: 'Illustration of the MPLS traffic-engineering failover built in the ISP labs: RSVP-TE moves the tunnel to its secondary path.',

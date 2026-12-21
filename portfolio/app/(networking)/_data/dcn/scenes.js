@@ -284,7 +284,7 @@ export const qos = {
     { t: 5800, who: 'LLQ', tone: 'up', msg: 'Voice sits in a strict-priority queue and always goes first, so its delay and jitter stay low. A policer stops it starving the others.', frame: { queues: [{ ...qVoice, fill: 0.07, outRate: 3 }, { ...qBiz, fill: 0.36, inRate: 3 }, { ...qBe, fill: 0.64, inRate: 4 }] } },
     { t: 7800, who: 'tail drop', tone: 'down', msg: 'With no drop policy, the best-effort queue fills and tail-drops every arrival. Many TCP flows back off at once: global synchronization.', status: down('Tail drop'), frame: { queues: [{ ...qVoice, fill: 0.07, outRate: 3 }, { ...qBiz, fill: 0.43, inRate: 3 }, { ...qBe, fill: 1, inRate: 4, drop: 'tail drop', dropRate: 3 }] } },
     { t: 9800, who: 'WRED', tone: 'up', msg: 'WRED drops a growing fraction of packets between the min and max thresholds, before the queue is full, so TCP flows slow down at different times.', status: up('Early drop, queue stable'), frame: { queues: [{ ...qVoice, fill: 0.07, outRate: 3 }, { ...qBiz, fill: 0.43, inRate: 3, min: 0.5, max: 0.9 }, { ...qBe, fill: 0.57, inRate: 4, min: 0.35, max: 0.8, drop: 'early drop', dropRate: 1 }] } },
-    { t: 11800, who: 'per-hop', msg: 'The DSCP marking travels with the packet, so every hop can apply the same per-hop behaviour.' },
+    { t: 11800, who: 'per-hop', msg: 'The DSCP marking travels with the packet, so every hop can apply the same per-hop behavior.' },
   ],
   end: 14500,
 };

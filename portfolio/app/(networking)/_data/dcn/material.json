@@ -6,9 +6,9 @@
       "readings": [
         {
           "id": "facebook-dc-architecture-video",
-          "title": "Facebook DataCenter Architecture (Canvas module video)",
+          "title": "Facebook DataCenter Architecture (class video)",
           "url": null,
-          "source": "Facebook network engineer (guest talk), Canvas module video",
+          "source": "Facebook network engineer (guest talk)",
           "line": "Scale at Facebook is solved with automation: auto-remediation and monitoring matter as much as topology."
         },
         {
@@ -126,14 +126,14 @@
           "id": "cisco-stp-rstp-convergence",
           "title": "Understanding Spanning-Tree Protocol and Rapid STP (802.1w) convergence",
           "url": "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/19120-122.html",
-          "source": "Cisco Systems, Cisco support document / course module PDF",
+          "source": "Cisco Systems, Cisco support document",
           "line": null
         },
         {
           "id": "ine-mstp",
           "title": "Understanding MSTP (INE reading)",
           "url": "https://blog.ine.com/2010/02/22/understanding-mstp",
-          "source": "INE, INE blog / Canvas module PDF",
+          "source": "INE, INE blog",
           "line": null
         },
         {
@@ -551,7 +551,7 @@
             },
             {
               "title": "BGP in the data center: unnumbered peering, link-local and RFC 5549",
-              "body": "IGPs (OSPF, IS-IS) have been tried in fabrics, but BGP is used because it is TCP-based and scales; the quiz reading is a short BGP blog on data center designs."
+              "body": "IGPs (OSPF, IS-IS) have been tried in fabrics, but BGP is used because it is TCP-based and scales."
             },
             {
               "title": "iBGP, next-hop-self, route reflectors and the BGP decision process",
@@ -644,7 +644,7 @@
             },
             {
               "title": "Reading the MPLS VPN control and data plane",
-              "body": "The homework deliverable: capture the BGP update and find the multiprotocol (VPNv4) attribute, the customer's route distinguisher and prefix, and the route target matching the VRF export/import configuration."
+              "body": "In a capture of the BGP update you can find the multiprotocol (VPNv4) attribute, the customer's route distinguisher and prefix, and the route target that matches the VRF export/import configuration."
             },
             {
               "title": "MPLS label distribution vs segment routing",
@@ -807,7 +807,7 @@
           "id": "brocade-slb-video",
           "title": "Brocade Load Balancing output (ServerIron SLB walkthrough video)",
           "url": null,
-          "source": "Course instructor / Brocade lab…, Canvas module video",
+          "source": "Class video",
           "line": "Hands-on view of virtual servers, real servers, health checks and predictors in a ServerIron."
         },
         {
@@ -831,7 +831,7 @@
           "label": "Server load balancing",
           "chunks": [
             {
-              "title": "Roadmap: 802.1X access control, health-checked load balancing, failure-driven midterm",
+              "title": "802.1X and trust inside the datacenter",
               "body": "Most data centers are trusted inside ('soft on the inside, hard on the outside'), so compromising one host can expose everything; 802.1X network access control is the industry standard answer."
             },
             {
@@ -841,10 +841,6 @@
             {
               "title": "Health checks, redundancy and virtual appliances",
               "body": "The balancer should probe applications (HTTP GET, FTP status), not just ping, to distinguish an application failure from a VM, network or physical failure."
-            },
-            {
-              "title": "Plan: load-balancer video, then QoS and storage before the practical",
-              "body": "The next quiz covered the Brocade load-balancing video; the inline versus one-arm/two-arm architectures it presents carry across every vendor."
             },
             {
               "title": "Services and the failure test plan",
@@ -900,7 +896,7 @@
               "body": "Random early detection marks or drops packets as queue depth rises; WRED weights this per traffic class so some classes are affected more than others."
             },
             {
-              "title": "Why QoS comes first, and what the practical will test",
+              "title": "Why QoS matters",
               "body": "TCP variants differ in how they cooperate with the network to slow down voluntarily, so QoS markings and thresholds must be understood first."
             },
             {
@@ -1002,14 +998,14 @@
           "id": "nsa-switch-security-guide",
           "title": "Switch Security Configuration Guide (NSA)",
           "url": null,
-          "source": "National Security Agency, NSA guide v1.01 (course module PDF)",
+          "source": "National Security Agency, NSA guide v1.01",
           "line": null
         },
         {
           "id": "ieee-8021x-module",
-          "title": "802.1X port-based network access control (course module reading)",
+          "title": "802.1X port-based network access control",
           "url": null,
-          "source": "Course module (IEEE 802.1X material), Canvas module PDF",
+          "source": "Class reading",
           "line": null
         }
       ],
@@ -1066,14 +1062,14 @@
           "id": "storage-kaushik-brocade-1",
           "title": "Storage: Brocade / Kaushik, part 1 (Fibre Channel SAN lecture)",
           "url": null,
-          "source": "Kaushik (Brocade), hosted by Prof.…, Canvas module video ( recording)",
+          "source": "Kaushik (Brocade), class video",
           "line": "Storage networking is about making data survive, using the same redundancy ideas as the front-end network."
         },
         {
           "id": "storage-kaushik-brocade-2",
           "title": "Storage: Kaushik / Brocade, part 2 (Fibre Channel SAN lecture)",
           "url": null,
-          "source": "Kaushik (Brocade), hosted by Prof.…, Canvas module video ( recording)",
+          "source": "Kaushik (Brocade), class video",
           "line": "Storage tiers trade capacity against speed: cold archives like Glacier lean on tape and slow disks."
         }
       ],
@@ -1085,10 +1081,6 @@
             {
               "title": "Load-balancer designs and storage preview: Fibre Channel and PFC",
               "body": "The Brocade load-balancing video covers inline balancers (a bottleneck) versus one-arm and two-arm designs where the balancer points to the real server and gets out of the way of the return traffic."
-            },
-            {
-              "title": "Schedule shift, storage context and virtual load balancers",
-              "body": "QoS moved ahead of storage; the storage quiz (Brocade videos) was pushed back two weeks."
             },
             {
               "title": "Storage preview: tiers, RAID and Fibre Channel",

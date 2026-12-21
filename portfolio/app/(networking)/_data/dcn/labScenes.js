@@ -67,7 +67,7 @@ export const labScenes = {
   },
 
   'lab-4-bgp-lb': {
-    caption: 'Animated from the lab handout. My own work for this lab is not in the files, so this shows the design, not my results.',
+    caption: 'The lab’s design, simplified.',
     steps: steps([
       { who: 'originate', msg: 'R31 and R32 originate their prefixes, and eBGP carries them up to the aggregation and spine tiers.', flows: [{ path: ['r31', 'agg', 'spine'], tone: 'control', n: 1 }, { path: ['r32', 'agg', 'spine'], tone: 'control', n: 1 }] },
       { who: 'iBGP', msg: 'The spine passes them down to R23/R24, which reach R33/R34 over iBGP sessions built on OSPF loopback reachability.', flows: [{ path: ['spine', 'r23', 'r33'], tone: 'control', n: 1 }, { path: ['spine', 'r24', 'r34'], tone: 'control', n: 1 }] },
@@ -109,7 +109,7 @@ export const labScenes = {
   },
 
   'midterm-practical': {
-    caption: 'Animated from my sanitized configs and the practical brief. Simplified: one box stands for each pair or group of devices.',
+    caption: 'The midterm design, simplified. One box can stand for a pair or group of devices.',
     steps: steps([
       { who: 'download', msg: 'A client downloads a large file from the FTP virtual IP: in through ISP1, the border pair and SLB1, down the fabric to a VM; the reply returns directly (DSR).', badges: { client: '30%' }, flows: [{ path: ['client', 'isp1', 'bdrb', 'slb1'] }, { path: ['slb1', 'bdrb', 'spines', 'leaf', 'esxi'] }, { path: ['esxi', 'leaf', 'spines', 'bdrb', 'isp1', 'client'], tone: 'up', n: 1 }] },
       { who: 'BFD', tone: 'down', msg: 'The client\u2019s uplink to ISP1 fails. BFD (500 ms) detects it and BGP moves traffic to ISP2 and the other border pair.', status: down('ISP1 path down'), links: { 'client|isp1': 'down' }, flows: [{ path: ['client', 'isp2', 'bdra', 'spines', 'bdrb', 'slb1'] }, { path: ['slb1', 'bdrb', 'spines', 'leaf', 'esxi'] }] },
@@ -150,7 +150,7 @@ export const labScenes = {
   },
 
   'hw-4-switch-security': {
-    caption: 'Animated from the assignment brief: 802.1X port-based access control. My write-up is not in the local files yet.',
+    caption: '802.1X on an access switch, the way the lab sets it up.',
     nodes: {
       pc: { x: 110, y: 250, label: 'Supplicant PC', kind: 'host' },
       radius: { x: 410, y: 52, label: 'RADIUS server', kind: 'server' },

@@ -31,7 +31,7 @@ export const metadata = {
   icons: { icon: '/icon.svg' },
   openGraph: {
     title: 'Dheeraj Gajula',
-    description: 'I build networks that automate themselves and agents that debug them.',
+    description: 'Network and infrastructure engineer. Master’s student at CU Boulder, previously at Meta and Versa Networks.',
     url: 'https://dheerajgajula.com',
     siteName: 'dheerajgajula.com',
     type: 'website',

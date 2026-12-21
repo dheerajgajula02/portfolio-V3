@@ -37,7 +37,7 @@ export default async function LabPage({ params }) {
         <p className="unit-line"><span>{shortLab(lab.number)}</span>{topic?.title}</p>
         <h1>{lab.title}</h1>
         {lab.one_liner && <p className="page-lede">{lab.one_liner}</p>}
-        {lab.draft && <p className="draft-note">Summarised from the lab brief. My own write-up for this one is still being added.</p>}
+        {lab.draft && <p className="draft-note">I finished this lab, but my write-up isn’t up yet. This is the assignment.</p>}
         {lab.equipment?.length > 0 && (
           <ul className="chips" aria-label="Equipment">{lab.equipment.map((e) => <li key={e}>{e}</li>)}</ul>
         )}

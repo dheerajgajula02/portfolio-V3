@@ -20,10 +20,10 @@ export default function DcnOverview() {
         <p className="page-sub">{course.code} at the {course.school}, part of my {course.program}.</p>
         <p className="page-lede">{course.lede}</p>
         <p className="page-note">
-          Explore {topics.length} animated concepts drawn from {counts.lectures} lectures, {counts.labs} labs and projects, and {counts.readings} readings.
+          {topics.length} topics from {counts.lectures} lectures, {counts.labs} labs and projects, and {counts.readings} readings.
         </p>
-        <Link className="btn" href={`/datacenter-networks/${topics[0].id}`}>Explore fundamentals</Link>
-        <p className="page-note">For GPU fabrics and RDMA, explore <Link prefetch={false} href="/ai-networking">AI Networking</Link>.</p>
+        <Link className="btn" href={`/datacenter-networks/${topics[0].id}`}>Start with the basics</Link>
+        <p className="page-note">GPU fabrics and RDMA are over in <Link prefetch={false} href="/ai-networking">AI Networking</Link>.</p>
       </header>
 
       <div className="flow" aria-label="The course as a flow">

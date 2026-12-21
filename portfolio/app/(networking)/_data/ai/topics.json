@@ -4,7 +4,7 @@
     "title": "Training traffic",
     "label": "Why AI changes the network",
     "question": "Why does one slow transfer leave a whole group of GPUs waiting?",
-    "learned": "I look at the last transfer on the critical path. A good average can hide a long wait at the synchronization point.",
+    "learned": "The average doesn’t tell you much. Everyone waits for the last transfer to finish, so that’s the one to look at.",
     "example": "If three ranks finish in 4 ms and the fourth takes 8 ms, the first three spend a combined 12 GPU-ms waiting. Overlapping communication with useful compute can hide part of that wait.",
     "readings": [
       {
@@ -34,7 +34,7 @@
     "title": "GPU collectives",
     "label": "Why AI changes the network",
     "question": "How does a ring all-reduce give every GPU the same result without sending everything to one server?",
-    "learned": "I break all-reduce into reduce-scatter and all-gather. The first combines contributions for each shard and the second shares the completed shards.",
+    "learned": "All-reduce is really two steps. Reduce-scatter adds up each piece, then all-gather passes the finished pieces around.",
     "example": "With four ranks and a 1 GB tensor per rank, each sends three 250 MB chunks per phase. That is 1.5 GB sent per rank across both phases, before headers. An all-to-all instead sends distinct data to different peers, as in expert routing.",
     "readings": [
       {
@@ -64,7 +64,7 @@
     "title": "Scale-up and scale-out",
     "label": "Why AI changes the network",
     "question": "Where does a transfer leave the GPU interconnect and enter the Ethernet fabric?",
-    "learned": "I map each communication group to physical links. A collective that crosses servers can hit a different bandwidth limit from one that stays inside a GPU domain.",
+    "learned": "It matters where the GPUs are. A transfer that stays inside one GPU domain and one that crosses servers can hit very different limits.",
     "example": "In a rail-optimized layout, corresponding GPU positions across servers attach to a common rail. Traffic that crosses rails may need an extra tier or a local transfer first.",
     "readings": [
       {
@@ -88,7 +88,7 @@
     "title": "RDMA and RoCEv2",
     "label": "RDMA and lossless Ethernet",
     "question": "How can one host write a buffer on another without asking the remote CPU to copy the payload?",
-    "learned": "I separate setup from data movement. Software registers memory and posts work, then the network adapters move bytes and check access rights.",
+    "learned": "Software does the setup: it registers memory and posts the work. After that the NICs move the data and check the access rights.",
     "example": "For an RDMA Write, the initiator supplies a remote address and key. A local completion indicates transport progress under the operation’s semantics. The remote application still needs a way to know when to consume the data.",
     "readings": [
       {
@@ -118,7 +118,7 @@
     "title": "Priority flow control",
     "label": "RDMA and lossless Ethernet",
     "question": "How can a congested receiver stall a transfer going somewhere else?",
-    "learned": "I trace pause frames upstream one hop at a time. Every flow sharing that paused priority on the link can stall.",
+    "learned": "PFC pauses a whole priority on a link, so flows that did nothing wrong get stuck too. To find the cause, I follow the pause frames back one hop at a time.",
     "example": "At 400 Gb/s, a microsecond of reaction time consumes 50 KB of headroom at line rate. The receiver still has to absorb in-flight traffic after it requests a pause.",
     "readings": [
       {
@@ -148,7 +148,7 @@
     "title": "ECN and DCQCN",
     "label": "RDMA and lossless Ethernet",
     "question": "How does a queue inside a switch persuade a remote GPU sender to slow down?",
-    "learned": "I check whether explicit congestion notification starts early enough for the sender to react before the pause threshold is reached.",
+    "learned": "ECN has to start early enough for the sender to slow down. If it doesn’t, the queue hits the pause threshold first.",
     "example": "In DCQCN, the switch marks data and the receiver sends a congestion notification packet back. TIMELY instead uses changes in round-trip delay. Both feedback loops take time, so a short burst can still fill the queue.",
     "readings": [
       {
@@ -178,7 +178,7 @@
     "title": "Receiver incast",
     "label": "RDMA and lossless Ethernet",
     "question": "Why can a fabric with plenty of spare capacity still drop packets at the last hop?",
-    "learned": "I add the senders’ rates at the point where they converge. Changing a spine cannot widen the final receiver link.",
+    "learned": "The problem is the last link. A bigger spine doesn’t help when everyone is sending to the same port.",
     "example": "Four 100 Gb/s senders converging on one 100 Gb/s port build a queue at 300 Gb/s. A 10 µs burst adds 375 KB if all four sustain line rate. Receiver credits can pace that burst before it forms.",
     "readings": [
       {
@@ -204,7 +204,7 @@
     "title": "Elephant collisions",
     "label": "Spreading load across the fabric",
     "question": "What happens when two high-rate GPU flows hash onto the same equal-cost path?",
-    "learned": "I compare per-uplink counters with the aggregate. One saturated member beside an idle one points to a placement problem.",
+    "learned": "The total can look fine while one uplink is full and the one next to it is empty. When I see that, I look at how the flows were placed.",
     "example": "With four equally likely paths and two independent hashes, the second flow has a one-in-four chance of landing on the first flow’s path. Both can stay pinned for the duration of a transfer.",
     "readings": [
       {
@@ -230,7 +230,7 @@
     "title": "Adaptive routing",
     "label": "Spreading load across the fabric",
     "question": "When should a switch move a burst of packets to another path?",
-    "learned": "I compare congestion along the whole path. A quiet local uplink can lead straight into a busy downstream queue.",
+    "learned": "A quiet uplink doesn’t mean a quiet path. The busy queue can be further down, so you have to look at the whole path.",
     "example": "A flowlet boundary gives packets on the old path time to drain. If the idle gap is shorter than the difference in path delay, packets taking the new path can overtake them.",
     "readings": [
       {
@@ -260,7 +260,7 @@
     "title": "Packet spraying",
     "label": "Spreading load across the fabric",
     "question": "Can packets from one transfer use several paths without waiting for each other?",
-    "learned": "I treat reordering and loss as separate events. A late packet can fill a gap without the sender having to replay everything after it.",
+    "learned": "Late and lost aren’t the same thing. If a packet is just late, it can fill the gap when it arrives and the sender doesn’t have to resend everything after it.",
     "example": "An endpoint can vary packet entropy to influence a switch hash. Explicit source routing goes further by naming a path. In either case the receiver needs enough information to place each arriving payload.",
     "readings": [
       {
@@ -298,7 +298,7 @@
     "title": "Ultra Ethernet",
     "label": "Ultra Ethernet",
     "question": "Which parts of a reliable transfer belong at the endpoints when Ethernet can drop and reorder packets?",
-    "learned": "I separate the operation the application requested from the service used to deliver its packets. That lets the transport choose how much ordering it needs.",
+    "learned": "What the application asked for and how the packets get there are two separate things. Splitting them lets the transport use only as much ordering as it needs.",
     "example": "The Ultra Ethernet Consortium defines Ultra Ethernet Transport (UET). Its semantic layer describes operations, packet delivery tracks progress, congestion management controls injection, and security protects traffic.",
     "readings": [
       {
@@ -328,7 +328,7 @@
     "title": "UET packet delivery",
     "label": "Ultra Ethernet",
     "question": "How can a transfer be reliable when packet 3 arrives before packet 2?",
-    "learned": "I distinguish delivery order from completion. A reliable unordered operation can accept later data while tracking what is still missing.",
+    "learned": "A transfer can be reliable without being in order. The receiver takes what shows up and keeps track of what’s missing.",
     "example": "Reliable ordered delivery adds an ordering constraint. Reliable unordered idempotent delivery can exploit operations whose repeated execution has the same effect. An overwrite and an increment behave differently if repeated.",
     "readings": [
       {
@@ -360,7 +360,7 @@
     "title": "UET congestion control",
     "label": "Ultra Ethernet",
     "question": "Is the bottleneck a switch in the fabric or a receiver facing too many senders?",
-    "learned": "I use network signals to reason about congestion along the path and receiver credits to reason about how much data can arrive at one destination.",
+    "learned": "Congestion can be on the path or at the receiver. Network signals tell you about the path. Receiver credits control how much can land on one destination.",
     "example": "A packet can arrive quickly through an empty fabric while many peers are about to target the same receiver. A receiver that grants credits across those flows can constrain the combined burst.",
     "readings": [
       {
@@ -392,7 +392,7 @@
     "title": "Link-level recovery",
     "label": "Ultra Ethernet",
     "question": "What can two adjacent ports repair before an endpoint notices a loss?",
-    "learned": "I distinguish replay on one physical link from end-to-end recovery. A link can retry a corrupted frame but cannot repair a drop at a different switch.",
+    "learned": "Link-level retry fixes a bad frame between two neighbors. If a different switch drops the packet, the endpoints still have to recover it.",
     "example": "With credit-based flow control the transmitter tracks the next hop’s available buffer space. Link-level retry uses saved frames to recover errors. Each mechanism consumes state for a different reason.",
     "readings": [
       {
@@ -418,7 +418,7 @@
     "title": "OpenAI MRC",
     "label": "Transports in production",
     "question": "How does a training transfer survive a failed path without waiting for routing to converge?",
-    "learned": "I trace two signals separately. A trimmed header reports congestion. Unexplained loss makes the path suspect, so the sender can move the missing data elsewhere.",
+    "learned": "A trimmed header means congestion. A packet that just disappears means the path might be bad, so the sender resends that data another way.",
     "example": "Multipath Reliable Connection (MRC) preserves RoCE reliable connection semantics. The sender spreads packets across physical paths. The receiving NIC can place later payloads directly at their destination addresses while one packet is being repaired.",
     "readings": [
       {
@@ -454,7 +454,7 @@
     "title": "SRv6 path steering",
     "label": "Transports in production",
     "question": "How can the sender change a packet’s route while the switches keep the same forwarding entries?",
-    "learned": "I separate the path choice from delivery guarantees. Segment Routing over IPv6 steers each packet, while MRC detects loss and retries missing data.",
+    "learned": "SRv6 only picks the path. It doesn’t make sure the packet arrives. MRC is the part that notices loss and retries.",
     "example": "In the SONiC deployment example, a compressed sequence of micro-segments fits in the outer IPv6 destination. A switch consumes the active instruction and exposes the next one. Packets already in flight retain their original instructions.",
     "readings": [
       {
@@ -480,7 +480,7 @@
     "title": "Transport choices",
     "label": "Transports in production",
     "question": "Where does each transport put the work of spreading load and recovering loss?",
-    "learned": "I compare what the network must guarantee with what the adapter can repair. That tells me whether taking a second path is safe for a single operation.",
+    "learned": "I look at what the network has to guarantee and what the NIC can fix on its own. That tells me if one operation can safely use a second path.",
     "example": "A conventional RoCEv2 flow often stays on one path to preserve order. MRC extends reliable connection semantics with multipath recovery. UET offers several delivery modes. Google’s Falcon explores a hardware transport beneath upper-layer protocols such as RDMA.",
     "readings": [
       {
@@ -520,7 +520,7 @@
     "title": "Switch silicon",
     "label": "Building the fabric",
     "question": "How do switch capacity and lane speed set the number of ports available for a fabric?",
-    "learned": "I start with aggregate bandwidth divided by port speed, then check which breakouts the silicon, optics and chassis actually support.",
+    "learned": "Divide the chip bandwidth by the port speed and you get the port count on paper. Then check what the chip, optics and chassis really support.",
     "example": "At 51.2 Tb/s, 64 ports of 800 Gb/s and 128 ports of 400 Gb/s consume the same bandwidth. Doubling the switch budget to 102.4 Tb/s allows 128 ports at 800 Gb/s in the bandwidth model.",
     "readings": [
       {
@@ -552,7 +552,7 @@
     "title": "Multiplane fabrics",
     "label": "Building the fabric",
     "question": "Why split one fast network adapter across several independent fabrics?",
-    "learned": "I count how much bandwidth remains after a failure. Eight equal, independent links leave seven eighths of raw capacity if exactly one goes down.",
+    "learned": "With eight separate links, losing one still leaves you seven eighths of the bandwidth.",
     "example": "For a full-bandwidth two-tier Clos with k ports per switch, k leaves can each devote k/2 ports to endpoints. The resulting k²/2 endpoint count assumes the remaining ports connect to every spine.",
     "readings": [
       {
@@ -586,7 +586,7 @@
     "title": "Optics and power",
     "label": "Building the fabric",
     "question": "What changes when the optical engine moves from the faceplate to the switch package?",
-    "learned": "I weigh the power saved on high-speed electrical traces against the operational cost of replacing a failed optical engine.",
+    "learned": "Moving the optics next to the chip saves power. The catch is that a failed one is much harder to replace.",
     "example": "A front-panel module is easy to swap. Linear-drive pluggables simplify module electronics but make the electrical channel more demanding. Moving optics closer to the switch shortens that channel.",
     "readings": [
       {
@@ -618,7 +618,7 @@
     "title": "Fabric reliability",
     "label": "Building the fabric",
     "question": "How do you find a link that still reports up but quietly slows down a collective?",
-    "learned": "I correlate physical error counters with path-specific loss and completion time. A link can keep forwarding while a fraction of packets need recovery.",
+    "learned": "A link can say it is up and still be losing packets. I compare the error counters with the loss and finish time on each path.",
     "example": "If paths A and B show loss but C stays clean, compare the links they share. Probe the suspect segment, remove it from path selection, then check tail completion time again before returning it to service.",
     "readings": [
       {
@@ -656,7 +656,7 @@
     "title": "Hyperscale networks",
     "label": "How hyperscalers do it",
     "question": "How do large operators change capacity and steer demand across a network?",
-    "learned": "I distinguish the physical topology from the paths a controller assigns to traffic. Each changes the capacity available to a workload on a different timescale.",
+    "learned": "The physical links and the paths a controller puts traffic on are two different things. Both change how much capacity you get, but on different timescales.",
     "example": "Google’s Jupiter uses optical circuit switching to reconfigure connectivity inside a datacenter. B4 allocates traffic across a wide-area network. Meta’s FBOSS is an example of the switch software that programs forwarding hardware.",
     "readings": [
       {

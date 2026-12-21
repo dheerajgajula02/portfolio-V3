@@ -3,7 +3,7 @@
     "slug": "hw-0-prop-delay",
     "title": "Propagation Delay and Bandwidth-Delay Product: Fiber versus Starlink",
     "number": "Homework 0",
-    "one_liner": "Calculated one-way delay, realistic RTT and bandwidth-delay product for three intercontinental paths over subsea fiber and over laser-linked Starlink, and judged which applications each path supports.",
+    "one_liner": "I worked out delay, RTT and bandwidth-delay product for three long routes, over fiber and over Starlink, and which apps each one could support.",
     "objective": "Work out propagation delay from medium speed and real route distance, compare terrestrial fiber with satellite laser inter-satellite links, and relate the result to application feasibility and buffering.",
     "results": [
       "Three worked scenarios with one-way delay, realistic RTT and BDP for each medium.",
@@ -111,16 +111,16 @@
     "slug": "lab-0-review",
     "title": "BGP Refresher: eBGP, iBGP, ECMP and Multihop Peering",
     "number": "Lab 0",
-    "one_liner": "Rebuilt a multi-AS BGP lab on rack routers and proved eBGP/iBGP behaviour, next-hop-self, ECMP over two paths, route-origin codes and BGP peering across a router that does not speak BGP.",
-    "objective": "Re-establish the BGP fundamentals later needed for fabric ECMP and auto-configuration: eBGP and iBGP adjacencies, attribute-based path selection, multipath, and how route origin and summarisation show up at the receiving AS.",
+    "one_liner": "A BGP warm-up on rack routers: eBGP, iBGP, next-hop-self, ECMP, and peering across a router that doesn’t run BGP.",
+    "objective": "Re-establish the BGP fundamentals later needed for fabric ECMP and auto-configuration: eBGP and iBGP adjacencies, attribute-based path selection, multipath, and how route origin and summarization show up at the receiving AS.",
     "results": [
       "eBGP and iBGP adjacencies established; next-hop-self effect demonstrated with before/after output.",
       "ECMP verified in the routing table for both a directly connected AS and a remote AS (3+ ASNs in path).",
-      "Origin codes i, ? and suppressed-summary behaviour captured at the receiving AS.",
+      "Origin codes i, ? and suppressed-summary behavior captured at the receiving AS.",
       "Multihop eBGP across a BGP-silent router verified."
     ],
     "challenges": [
-      "With the full MED policy only the R2 path installed, so ECMP was not visible → temporarily equalised MED while keeping the AS-path policy to show both next hops."
+      "With the full MED policy only the R2 path installed, so ECMP was not visible → temporarily equalized MED while keeping the AS-path policy to show both next hops."
     ],
     "equipment": [
       "Cisco IOS routers (lab rack)"
@@ -155,7 +155,7 @@
         "verify": "show ip bgp x.x.x.x  (next hop 3.3.3.3 neighbor address vs unreachable)"
       },
       {
-        "title": "ECMP to a neighbouring and a remote AS",
+        "title": "ECMP to a neighboring and a remote AS",
         "detail": "Enabled maximum-paths 2 on R1; with equal attributes both R2 and R3 paths install, for the adjacent AS23 and for a remote prefix with AS path '23 4567 ...'.",
         "config": "router bgp 1\n maximum-paths 2",
         "verify": "show ip route 9.9.9.9  (two next hops: 192.168.12.2 and 192.168.13.3)"
@@ -278,8 +278,8 @@
     "slug": "lab-1-switching",
     "title": "Switching Part 1: Trunks, EtherChannel and Spanning Tree (Rapid-PVST and MST)",
     "number": "Lab 1",
-    "one_liner": "Configured and manipulated Layer-2 switching on four Arista switches in a port-channel mesh: 802.1Q trunking, native VLANs, Rapid-PVST root placement, MST regions with load-sharing by instance, and error-disable recovery.",
-    "objective": "Build the Layer-2 foundation of the course on a four-switch mesh: trunking, frame tagging and native VLAN behaviour, link aggregation, Rapid-PVST and MST tuning, and port protection features.",
+    "one_liner": "Four Arista switches in a mesh. Trunks, native VLANs, Rapid-PVST and MST, and getting different VLANs to use different links.",
+    "objective": "Build the Layer-2 foundation of the course on a four-switch mesh: trunking, frame tagging and native VLAN behavior, link aggregation, Rapid-PVST and MST tuning, and port protection features.",
     "results": [
       "Trunks, port-channels, Rapid-PVST and MST verified with show output on all four switches.",
       "MST instances rooted on different switches so VLAN groups use different forwarding links.",
@@ -304,7 +304,7 @@
     ],
     "learned": [
       "I changed MST port costs to move root and alternate ports per instance and read the result from show spanning-tree mst, so I can steer traffic per VLAN group.",
-      "Native VLAN mismatches silently leak traffic between VLANs; I proved tagged versus untagged behaviour on a trunk."
+      "Native VLAN mismatches silently leak traffic between VLANs; I proved tagged versus untagged behavior on a trunk."
     ],
     "steps": [
       {
@@ -429,7 +429,7 @@
     "slug": "hw-1-clos",
     "title": "Non-Blocking Clos Design for 150 Hosts from 8-Port Switches",
     "number": "Homework 1",
-    "one_liner": "Designed a non-blocking multi-stage Clos network for 150 servers using only 8-port switches, deriving the number of levels and a per-switch port allocation, and drawing the blocks, pods and core groups.",
+    "one_liner": "Connecting 150 servers with only 8-port switches, without blocking. It takes four levels.",
     "objective": "Interconnect 150 servers in non-blocking form with 8-port switches, assuming intelligent ECMP, and present the topology.",
     "results": [
       "Worked design for 150 hosts with block/pod/core-group diagrams and the supporting formula."
@@ -542,12 +542,12 @@
   },
   {
     "slug": "lab-2-mlag",
-    "title": "Port-Channels, MLAG and vPC: Hashing, Split-Brain and Failure Behaviour",
+    "title": "Port-Channels, MLAG and vPC: Hashing, Split-Brain and Failure Behavior",
     "number": "Lab 2",
-    "one_liner": "Built Arista MLAG and Cisco Nexus vPC pairs, tuned LACP hashing with iperf3, and deliberately caused peer-link and member failures, reading syslog and packet captures to explain exactly how each platform reacts.",
+    "one_liner": "Built an Arista MLAG pair and a Cisco vPC pair, then broke links on purpose to see how each one reacts.",
     "objective": "Configure EtherChannel hashing and validate it with iperf3, then build MLAG (and the Nexus vPC equivalent), study how STP interacts with it, and observe split-brain and failure scenarios with show commands, logs and tcpdump.",
     "results": [
-      "MLAG pair Active/Connected with consistent config; STP behaviour documented for three root placements.",
+      "MLAG pair Active/Connected with consistent config; STP behavior documented for three root placements.",
       "Peer-link failure impact measured from logs: ~35 s peer-link down, ~62 s on the downstream bundle with an extra flap during renegotiation.",
       "Same scenario repeated with vPC, demonstrating dual-active detection and recovery."
     ],
@@ -737,7 +737,7 @@
     "slug": "lab-3-fhrp",
     "title": "First-Hop Redundancy: HSRP, VRRP, GLBP and Server Load Balancing",
     "number": "Lab 3",
-    "one_liner": "Built four-router first-hop redundancy over two VLANs and migrated it from HSRP to VRRP to GLBP, adding tracking, timers, authentication and load balancing, then layered FTP server load balancing on top.",
+    "one_liner": "Four routers sharing the gateways for two VLANs. I went from HSRP to VRRP to GLBP, then added load balancing for FTP.",
     "objective": "Provide gateway redundancy and load sharing for two VLANs using HSRP, VRRP and GLBP across four routers with OSPF to an ISP, then add weighted server load balancing for FTP.",
     "results": [
       "HSRP, VRRP and GLBP each demonstrated with failover and load sharing across all four routers.",
@@ -745,7 +745,7 @@
       "Weighted FTP load balancing measured with a script against the 30/50/20 targets."
     ],
     "challenges": [
-      "The lab's SLB feature was not available on the lab platforms → implemented the same behaviour with rotary NAT and per-server IP aliases on ESXi, and noted the substitution in the report.",
+      "The lab's SLB feature was not available on the lab platforms → implemented the same behavior with rotary NAT and per-server IP aliases on ESXi.",
       "Two routers briefly showed as Active while MD5 keys were being applied one router at a time → expected until all four match; documented."
     ],
     "equipment": [
@@ -934,7 +934,7 @@
     "slug": "hw-1-5-gns",
     "title": "MPLS VPN in GNS3: VRFs, RD/RT, a BGP-Free Core and Wireshark Proof of Separation",
     "number": "Homework 1.5 (GNS)",
-    "one_liner": "Rebuilt a PacketLife MPLS VPN in GNS3 with two customers and proved with Wireshark that traffic is separated by VPN labels, RDs and route targets while the provider core runs no BGP.",
+    "one_liner": "An MPLS VPN in GNS3 with two customers. Wireshark shows their traffic stays separate, and the core runs no BGP.",
     "objective": "Build an MPLS L3VPN and show evidence of VPNv4 routes exchanged, data separation between customers, the label stack across the core and a plain-language explanation of RD/RT, BGP-free core, VRFs and import/export.",
     "results": [
       "VPNv4 routes (six prefixes) exchanged between PE1 and PE2 with the correct RD, RT and labels.",
@@ -1109,8 +1109,8 @@
     "slug": "hw-1-5-fb-clos",
     "title": "Facebook Data Center Fabric: Pods and Spine Planes",
     "number": "Homework 1.5 (FB)",
-    "one_liner": "Explained the Facebook fabric in plain terms (rack ToRs, four fabric switches per pod, four independent spine planes) and traced a cross-pod ping through it.",
-    "objective": "Summarise the Facebook data-center fabric specification: its terminology (layer versus plane), the pod as the building block, and how pods reach each other through spine planes.",
+    "one_liner": "Facebook’s datacenter fabric in plain words, and the path a ping takes from one pod to another.",
+    "objective": "Summarize the Facebook data-center fabric specification: its terminology (layer versus plane), the pod as the building block, and how pods reach each other through spine planes.",
     "results": [
       "Plain-language summary with a worked cross-pod path."
     ],
@@ -1246,7 +1246,7 @@
     "slug": "lab-4-bgp-lb",
     "title": "BGP Load Balancing and a Fat-Tree eBGP Design",
     "number": "Lab 4",
-    "one_liner": "BGP load sharing (loopback peering, maximum-paths, AS-path prepending, weight and local preference in multihomed designs), ending in a fat-tree datacenter design where iBGP runs over OSPF without route reflectors.",
+    "one_liner": "Different ways to share load with BGP, then a fat-tree datacenter design with iBGP over OSPF.",
     "draft": true,
     "objective": "Work through five BGP load-sharing scenarios (loopback peering over two links, dual-homing, prepending and weight/local-preference for multihoming) and then design a high-availability fat-tree style data center with eBGP toward the neighbors and iBGP over an IGP inside the AS.",
     "results": [],
@@ -1411,7 +1411,7 @@
     "slug": "hw-4-switch-security",
     "title": "Switch Security Lab (802.1X and Secure Switch Management)",
     "number": "Homework 4",
-    "one_liner": "Locking down an access switch: 802.1X port-based authentication against a RADIUS server, plus hardening of switch management.",
+    "one_liner": "Locking down an access switch with 802.1X, a RADIUS server and safer management.",
     "draft": true,
     "objective": "Secure an access switch so that only authenticated devices get network access, and harden how the switch itself is managed.",
     "results": [],
@@ -1440,7 +1440,7 @@
       },
       {
         "title": "Harden the switch",
-        "detail": "Apply switch hardening along the NSA guidance used in the course module."
+        "detail": "Harden the switch following the NSA guide."
       },
       {
         "title": "Test and document",
@@ -1491,7 +1491,7 @@
     "slug": "lab-5-vmware-lb",
     "title": "VMware Networking, NIC Teaming, Clustering and Brocade Server Load Balancing",
     "number": "Lab 5",
-    "one_liner": "Connected ESXi hosts to physical Arista switches with NIC teaming, tested all three load-balancing policies and both failover detection methods, built a fault-tolerant cluster on NAS storage, and load-balanced web/FTP VMs with a Brocade ServerIron (weighted, L3 and direct-server-return).",
+    "one_liner": "Connected ESXi hosts to real Arista switches, tested all three NIC teaming policies, built a fault-tolerant cluster, and load-balanced web and FTP servers with a Brocade ServerIron.",
     "objective": "Extend the virtual-networking homework into a full test of ESXi uplink load balancing and failover, vSphere clustering/fault tolerance, and application load balancing with a Brocade ServerIron using the weighted predictor, remote (L3) real servers and DSR.",
     "results": [
       "Three teaming policies and two failover detection methods demonstrated and explained from counters and MAC tables.",
@@ -1685,7 +1685,7 @@
     "slug": "hw-5-wred",
     "title": "QoS with WRED and ECN on Arista: Four Service Classes under Congestion",
     "number": "Homework 5",
-    "one_liner": "Configured per-class WRED and then ECN on Arista switches for gold, silver, bronze and copper traffic, and showed with switch counters and Wireshark that drop rates hit the targets and congestion marks reached the endpoints.",
+    "one_liner": "Four traffic classes on one congested link. I set WRED drop rates for each class, then added ECN, and checked both with switch counters and Wireshark.",
     "objective": "On a PC-SW-SW-PC line (repeated with a routed PC-MLS-MLS-PC path) generate flows of 1/8/2/20 Mb/s and configure WRED so copper drops 50%, bronze 40%, silver 30% and gold nothing, then show congestion notification reaching the end hosts.",
     "results": [
       "Measured drop % per queue matched targets within a few points and agreed with iperf3 loss at PC2.",
@@ -1712,7 +1712,7 @@
     ],
     "learned": [
       "Per-queue WRED thresholds and drop probabilities produced measured drops of 33.7%, 43.2% and 51.8% for the 30/40/50% targets, with zero for the strict-priority gold queue.",
-      "ECN marking showed up as CE bits at the receiver and ECE/CWR flags back at the sender, proving congestion was signalled before drops."
+      "ECN marking showed up as CE bits at the receiver and ECE/CWR flags back at the sender, proving congestion was signaled before drops."
     ],
     "steps": [
       {
@@ -1800,15 +1800,14 @@
     "slug": "lab-7-qos1",
     "title": "QoS: Classification, LLQ/CBWFQ and Propagating DSCP Across an ISP with BGP (QPPB)",
     "number": "Lab 7 (QoS Lab 5)",
-    "one_liner": "Designed end-to-end QoS for two companies over an ISP: classify seven traffic classes at the switches, map CoS to DSCP at building routers, queue with LLQ and CBWFQ at the CE, re-mark at the PE, and carry the class through the ISP with BGP communities (QPPB).",
+    "one_liner": "QoS for two companies across an ISP. Seven traffic classes, marked at the edge and carried through the ISP with BGP communities (QPPB).",
     "objective": "Implement a seven-class company QoS policy and a four-class ISP policy on a two-company, two-building network, and use BGP to keep the DSCP marking consistent across the provider.",
     "results": [
       "Seven-class company policy and four-class ISP policy applied on CEs, PEs and ISP routers.",
-      "DSCP markings preserved across the provider through BGP community based QPPB.",
-      "Report states the assumed rates and which queuing methods were not available."
+      "DSCP markings preserved across the provider through BGP community based QPPB."
     ],
     "challenges": [
-      "Legacy priority/custom queuing is not supported on the 3825 IOS → replaced with LLQ plus qos-group based CBWFQ and said so in the report.",
+      "Legacy priority/custom queuing is not supported on the 3825 IOS → replaced with LLQ plus qos-group based CBWFQ.",
       "Switches could not enforce bandwidth so bandwidth shares were applied on the routers only."
     ],
     "equipment": [
@@ -1860,7 +1859,7 @@
       },
       {
         "title": "Queuing mechanisms the lab asked for",
-        "detail": "Assumed 2 Mb/s serial links and a 64-packet queue; strict priority queuing and custom queuing are not supported on the 3825 so equivalent behaviour was built with qos-group CBWFQ."
+        "detail": "Assumed 2 Mb/s serial links and a 64-packet queue; strict priority queuing and custom queuing are not supported on the 3825 so equivalent behavior was built with qos-group CBWFQ."
       }
     ],
     "topology": {
@@ -1998,12 +1997,12 @@
     "slug": "midterm-practical",
     "title": "Failure-Proof VMware Data Center: VXLAN-EVPN Fabric, MLAG Borders, Dual SLBs and Two ISPs",
     "number": "Midterm Practical",
-    "one_liner": "Built and hardened a multi-vendor data center that keeps a long FTP transfer and a load-balanced web service alive through link, switch, router, load-balancer and server failures: an Arista VXLAN-EVPN fabric, MLAG border pairs, two Brocade SLBs, a four-host vSphere HA/FT cluster, and two BGP ISPs with sub-second failure detection.",
+    "one_liner": "A datacenter that has to keep an FTP download and a website running while links, switches and servers fail. EVPN fabric, two load balancers, two ISPs.",
     "objective": "A two-halves, failure-tolerant data center with two services (web and FTP), load balancers off the data path, multi-homed servers, Layer-2 mobility (vMotion, hot-standby FT and cold restart from NAS), four default gateways toward a redundant BGP ISP, gold/silver/bronze QoS with DSCP, and a graded failure test (daemon stop, VM pause, server power-off, cable and device pulls) where recovery speed counted.",
     "results": [
       "Both SLBs showed healthy VIPs and carried thousands of connections each (e.g. about 3,300 HTTP connections per SLB), and the symmetric state showed SLB1 as owner and SLB2 as standby.",
-      "The FTP VM was running under vSphere FT, and the four-host cluster had HA enabled, demonstrating hot-standby and cold-restart options required by the brief.",
-      "Config backups of 35 device configs plus the ESXi/vCenter/TrueNAS settings were taken for the grading day."
+      "The FTP VM was running under vSphere FT, and the four-host cluster had HA enabled, demonstrating hot-standby and cold-restart options.",
+      "Backed up 35 device configs plus the ESXi, vCenter and TrueNAS settings before the failure tests."
     ],
     "challenges": [
       "Brocade SLB lacks the ports to multi-home many ESXi hosts → moved the SLBs out of the data path, dual-homed them with MLAG to a border pair and used DSR.",
@@ -2264,16 +2263,16 @@
     "slug": "lab-8-qos2",
     "title": "QoS: Traffic Shaping, Policing and Frame Relay LFI",
     "number": "Lab 8 (QoS Lab 6)",
-    "one_liner": "Added a two-switch Frame Relay core to the QoS network and implemented company shaping, ISP policing at the PE, adaptive BECN shaping, FRF.12 fragmentation and priority PVCs, proving zero Frame Relay drops under full load.",
-    "objective": "Shape company traffic, police at the provider edge so nothing is lost inside the Frame Relay core, and protect small priority packets on a slow link with fragmentation and PVC prioritisation.",
+    "one_liner": "Added a Frame Relay core to the QoS network, then shaping, policing and fragmentation. No Frame Relay drops at full load.",
+    "objective": "Shape company traffic, police at the provider edge so nothing is lost inside the Frame Relay core, and protect small priority packets on a slow link with fragmentation and PVC prioritization.",
     "results": [
       "Zero new Frame Relay drops in both final full-load tests and the bulk-peak test.",
       "CE output stayed near assigned rates (mission 600, transactional 600, bulk 80, best effort 500 kb/s).",
-      "Adaptive rate reduction was seen before fragmentation but was not repeatable in the combined overload test; host-port classification was not tested (stated in the report)."
+      "Adaptive rate reduction was seen before fragmentation but was not repeatable in the combined overload test; host-port classification was not tested."
     ],
     "challenges": [
       "Parallel best-effort pings lost 6 replies because a shared policer also polices diagnostics → paced pings one second apart passed 50/50.",
-      "The handout specifies Ethernet CE-PE links but the rack uses serial → kept serial and documented it."
+      "The lab asked for Ethernet between CE and PE, but our rack has serial links → kept serial."
     ],
     "equipment": [
       "Cisco IOS routers (3825)",
@@ -2320,7 +2319,7 @@
       },
       {
         "title": "Slow core with LFI",
-        "detail": "Reduced the central link to 256 kb/s; two PVC bundle (DATA, PROTECTED) mapped by DSCP, DATA capped at 96 kb/s (37.5% of the link), PIPQ priority on the switches, FRF.12 256-byte fragmentation (serialisation 46.9 ms to 8 ms) at R8/R9, BECN adaptive shaping for bulk (80-160 kb/s).",
+        "detail": "Reduced the central link to 256 kb/s; two PVC bundle (DATA, PROTECTED) mapped by DSCP, DATA capped at 96 kb/s (37.5% of the link), PIPQ priority on the switches, FRF.12 256-byte fragmentation (serialization 46.9 ms to 8 ms) at R8/R9, BECN adaptive shaping for bulk (80-160 kb/s).",
         "config": "map-class frame-relay L6_EDGE_DATA\n frame-relay cir 160000\n frame-relay mincir 80000\n frame-relay adaptive-shaping becn\n frame-relay fragment 256"
       },
       {

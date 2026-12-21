@@ -19,7 +19,7 @@ function Notes({ entry }) {
 
 const outcomes = [
   ['50%', 'less time spent on incident triage'],
-  ['30k+', 'requests served per second'],
+  ['30k', 'requests per second at peak'],
   ['7d → <1h', 'billing turnaround'],
 ];
 
