@@ -31,7 +31,7 @@ export default async function Topic({params}) {
     <div className="topic-top">
       <div className="topic-player">
         <Replay key={t.id} scenes={scenarios[t.id]} label={t.title}/>
-        <p className="model-note">Illustrative packet walkthrough · Step through the event log to inspect each change.</p>
+        <p className="model-note">Simplified example · Open the event log to go step by step.</p>
       </div>
       <div className="topic-side">
         <section className="learned-block">

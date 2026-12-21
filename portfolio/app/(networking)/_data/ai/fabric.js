@@ -7,7 +7,7 @@ export const rdma = {
   id: 'rdma', tab: 'RoCE: PFC + DCQCN', concept: 'pfc-rdma',
   question: 'How do you make Ethernet lossless enough for RDMA?',
   title: 'RoCEv2 with ECN/DCQCN and PFC',
-  caption: 'Illustration. DCQCN is the first line of defence; PFC pause is the backstop.',
+  caption: 'Illustration. DCQCN is the first line of defense; PFC pause is the backstop.',
   nodes: {
     s1: { x: 60, y: 80, label: 'gpu-a', kind: 'server' },
     s2: { x: 60, y: 220, label: 'gpu-b', kind: 'server' },
@@ -194,7 +194,7 @@ export const optics = {
   id: 'optics', tab: 'Co-packaged optics', concept: 'ai-fabric',
   question: 'Why are optics moving onto the switch package?',
   title: 'Pluggable vs near-packaged vs co-packaged optics',
-  caption: 'Illustration. Power figures are the rough numbers quoted in the industry guest session.',
+  caption: 'Illustration. Power figures are the rough numbers quoted in a guest lecture.',
   nodes: {
     asic: { x: 110, y: 160, label: 'switch ASIC', kind: 'switch' },
     cpo: { x: 110, y: 70, label: 'CPO engine', kind: 'svc' },

@@ -8,9 +8,9 @@ export default function Home() {
       <header className="page-head">
         <h1>AI Networking</h1>
         <p className="page-sub">Dheeraj Gajula · Network engineering at CU Boulder</p>
-        <p className="page-lede">When one transfer slows down, an entire group of GPUs can sit idle. Change the last link’s speed to see the cost, then follow a training job from collective communication down to the switch silicon.</p>
+        <p className="page-lede">In AI training, one slow link can leave all the other GPUs waiting. Try it: change GPU 3’s link speed and watch the rest sit there. The walkthroughs below start with the training job and go all the way down to the switch chip.</p>
         <div className="jump">
-          <Link className="btn" href="/ai-networking/mrc">Explore OpenAI MRC</Link>
+          <Link className="btn" href="/ai-networking/mrc">Start with OpenAI MRC</Link>
           <Link href="/ai-networking/uec">Ultra Ethernet</Link>
         </div>
       </header>
@@ -18,7 +18,7 @@ export default function Home() {
     </div>
     <section className="block">
       <h2>From training to the fabric</h2>
-      <p className="prose">Each walkthrough traces one decision or failure. Pause the animation and step through the packets to see what changes.</p>
+      <p className="prose">Each walkthrough covers one thing. Pause it any time and step through the packets.</p>
       <div className="ai-path">
       {bands.map(b=><section className="flow" key={b.label}>
         <h3>{b.label}</h3>

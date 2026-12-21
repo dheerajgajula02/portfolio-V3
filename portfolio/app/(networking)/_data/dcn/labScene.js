@@ -62,8 +62,8 @@ export function labScene(lab, override = {}) {
     question: lab.title,
     title: lab.number,
     caption: override.caption || (override.steps
-      ? 'The lab topology, animated from the lab write-up. Simplified: one box can stand for a group of devices.'
-      : 'The lab topology, narrated step by step. Device roles and links come from the lab write-up.'),
+      ? 'The lab topology, simplified. One box can stand for a group of devices.'
+      : 'The lab topology, step by step.'),
     nodes: allNodes,
     links: allLinks,
     groups: override.groups,
